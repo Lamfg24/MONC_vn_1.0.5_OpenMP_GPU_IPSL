@@ -28,7 +28,9 @@ contains
            current_state%local_grid%size(Y_INDEX) + current_state%local_grid%halo_size(Y_INDEX) * 2, &
            current_state%local_grid%size(X_INDEX) + current_state%local_grid%halo_size(X_INDEX) * 2))
       current_state%p%data=0.0_DEFAULT_PRECISION
+      !$omp target enter data map(to: current_state%p%data)
       current_state%p%active=.true.
+      !$omp target update to(current_state%p%active)
     end if
   end subroutine init_callback_diverr
 

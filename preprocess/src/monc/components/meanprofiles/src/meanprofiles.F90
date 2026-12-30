@@ -60,50 +60,74 @@ contains
     if (.not. current_state%continuation_run) then
       allocate(current_state%global_grid%configuration%vertical%olubar(current_state%local_grid%size(Z_INDEX)),&
            current_state%global_grid%configuration%vertical%olzubar(current_state%local_grid%size(Z_INDEX)))
+      !$omp target enter data map(alloc: current_state%global_grid%configuration%vertical%olubar)
+      !$omp target enter data map(alloc: current_state%global_grid%configuration%vertical%olzubar)
     else
       allocate(current_state%global_grid%configuration%vertical%olubar(current_state%local_grid%size(Z_INDEX)),&
            current_state%global_grid%configuration%vertical%olzubar(current_state%local_grid%size(Z_INDEX)))
+      !$omp target enter data map(alloc: current_state%global_grid%configuration%vertical%olubar)
+      !$omp target enter data map(alloc: current_state%global_grid%configuration%vertical%olzubar)
       call check(nf90_inq_varid(ncdf_id, "olubar", variable_id))
       call check(nf90_get_var(ncdf_id, variable_id, current_state%global_grid%configuration%vertical%olubar( &
           current_state%local_grid%local_domain_start_index(Z_INDEX):current_state%local_grid%local_domain_end_index(Z_INDEX)),&
           start=[1, current_state%local_grid%start(Z_INDEX)], count=[1, current_state%local_grid%size(Z_INDEX)]))
+      !$omp target update to(current_state%global_grid%configuration%vertical%olubar( &
+      !$omp&    current_state%local_grid%local_domain_start_index(Z_INDEX):current_state%local_grid%local_domain_end_index(Z_INDEX)))
       call check(nf90_inq_varid(ncdf_id, "olzubar", variable_id))
       call check(nf90_get_var(ncdf_id, variable_id, current_state%global_grid%configuration%vertical%olzubar( &
           current_state%local_grid%local_domain_start_index(Z_INDEX):current_state%local_grid%local_domain_end_index(Z_INDEX)),&
           start=[1, current_state%local_grid%start(Z_INDEX)], count=[1, current_state%local_grid%size(Z_INDEX)]))
+      !$omp target update to(current_state%global_grid%configuration%vertical%olzubar( &
+      !$omp&    current_state%local_grid%local_domain_start_index(Z_INDEX):current_state%local_grid%local_domain_end_index(Z_INDEX)))
     end if
     bar_fields=bar_fields+2
     if (.not. current_state%continuation_run) then
       allocate(current_state%global_grid%configuration%vertical%olvbar(current_state%local_grid%size(Z_INDEX)),&
            current_state%global_grid%configuration%vertical%olzvbar(current_state%local_grid%size(Z_INDEX)))
+      !$omp target enter data map(alloc: current_state%global_grid%configuration%vertical%olvbar)
+      !$omp target enter data map(alloc: current_state%global_grid%configuration%vertical%olzvbar)
     else
       allocate(current_state%global_grid%configuration%vertical%olvbar(current_state%local_grid%size(Z_INDEX)),&
            current_state%global_grid%configuration%vertical%olzvbar(current_state%local_grid%size(Z_INDEX)))
+      !$omp target enter data map(alloc: current_state%global_grid%configuration%vertical%olvbar)
+      !$omp target enter data map(alloc: current_state%global_grid%configuration%vertical%olzvbar)
       call check(nf90_inq_varid(ncdf_id, "olvbar", variable_id))
       call check(nf90_get_var(ncdf_id, variable_id, current_state%global_grid%configuration%vertical%olvbar( &
           current_state%local_grid%local_domain_start_index(Z_INDEX):current_state%local_grid%local_domain_end_index(Z_INDEX)),&
           start=[1, current_state%local_grid%start(Z_INDEX)], count=[1, current_state%local_grid%size(Z_INDEX)]))
+      !$omp target update to(current_state%global_grid%configuration%vertical%olvbar( &
+      !$omp&    current_state%local_grid%local_domain_start_index(Z_INDEX):current_state%local_grid%local_domain_end_index(Z_INDEX)))
       call check(nf90_inq_varid(ncdf_id, "olzvbar", variable_id))
       call check(nf90_get_var(ncdf_id, variable_id, current_state%global_grid%configuration%vertical%olzvbar( &
           current_state%local_grid%local_domain_start_index(Z_INDEX):current_state%local_grid%local_domain_end_index(Z_INDEX)),&
           start=[1, current_state%local_grid%start(Z_INDEX)], count=[1, current_state%local_grid%size(Z_INDEX)]))
+      !$omp target update to(current_state%global_grid%configuration%vertical%olzvbar( &
+      !$omp&    current_state%local_grid%local_domain_start_index(Z_INDEX):current_state%local_grid%local_domain_end_index(Z_INDEX)))
     end if
     bar_fields=bar_fields+2
     if (current_state%th%active) then
       if (.not. current_state%continuation_run) then
         allocate(current_state%global_grid%configuration%vertical%olthbar(current_state%local_grid%size(Z_INDEX)),&
              current_state%global_grid%configuration%vertical%olzthbar(current_state%local_grid%size(Z_INDEX)))
+        !$omp target enter data map(alloc: current_state%global_grid%configuration%vertical%olthbar)
+        !$omp target enter data map(alloc: current_state%global_grid%configuration%vertical%olzthbar)
       else
         allocate(current_state%global_grid%configuration%vertical%olthbar(current_state%local_grid%size(Z_INDEX)),&
              current_state%global_grid%configuration%vertical%olzthbar(current_state%local_grid%size(Z_INDEX)))
+        !$omp target enter data map(alloc: current_state%global_grid%configuration%vertical%olthbar)
+        !$omp target enter data map(alloc: current_state%global_grid%configuration%vertical%olzthbar)
         call check(nf90_inq_varid(ncdf_id, "olthbar", variable_id))
         call check(nf90_get_var(ncdf_id, variable_id, current_state%global_grid%configuration%vertical%olthbar( &
             current_state%local_grid%local_domain_start_index(Z_INDEX):current_state%local_grid%local_domain_end_index(Z_INDEX)),&
             start=[1, current_state%local_grid%start(Z_INDEX)], count=[1, current_state%local_grid%size(Z_INDEX)]))
+        !$omp target update to(current_state%global_grid%configuration%vertical%olthbar( &
+        !$omp&    current_state%local_grid%local_domain_start_index(Z_INDEX):current_state%local_grid%local_domain_end_index(Z_INDEX)))
         call check(nf90_inq_varid(ncdf_id, "olzthbar", variable_id))
         call check(nf90_get_var(ncdf_id, variable_id, current_state%global_grid%configuration%vertical%olzthbar( &
             current_state%local_grid%local_domain_start_index(Z_INDEX):current_state%local_grid%local_domain_end_index(Z_INDEX)),&
             start=[1, current_state%local_grid%start(Z_INDEX)], count=[1, current_state%local_grid%size(Z_INDEX)]))
+        !$omp target update to(current_state%global_grid%configuration%vertical%olzthbar( &
+        !$omp&    current_state%local_grid%local_domain_start_index(Z_INDEX):current_state%local_grid%local_domain_end_index(Z_INDEX)))
       end if
       bar_fields=bar_fields+2
     end if
@@ -113,17 +137,25 @@ contains
       if (.not. current_state%continuation_run) then
         allocate(current_state%global_grid%configuration%vertical%olqvbar(current_state%local_grid%size(Z_INDEX)), &
                  current_state%global_grid%configuration%vertical%olzqvbar(current_state%local_grid%size(Z_INDEX)))
+        !$omp target enter data map(alloc: current_state%global_grid%configuration%vertical%olqvbar)
+        !$omp target enter data map(alloc: current_state%global_grid%configuration%vertical%olzqvbar)
       else
         allocate(current_state%global_grid%configuration%vertical%olqvbar(current_state%local_grid%size(Z_INDEX)), &
                  current_state%global_grid%configuration%vertical%olzqvbar(current_state%local_grid%size(Z_INDEX)))
+        !$omp target enter data map(alloc: current_state%global_grid%configuration%vertical%olqvbar)
+        !$omp target enter data map(alloc: current_state%global_grid%configuration%vertical%olzqvbar)
         call check(nf90_inq_varid(ncdf_id, "olqvbar", variable_id))
         call check(nf90_get_var(ncdf_id, variable_id, current_state%global_grid%configuration%vertical%olqvbar( &
             current_state%local_grid%local_domain_start_index(Z_INDEX):current_state%local_grid%local_domain_end_index(Z_INDEX)),&
             start=[1, current_state%local_grid%start(Z_INDEX)], count=[1, current_state%local_grid%size(Z_INDEX)]))
+        !$omp target update to(current_state%global_grid%configuration%vertical%olqvbar( &
+        !$omp&    current_state%local_grid%local_domain_start_index(Z_INDEX):current_state%local_grid%local_domain_end_index(Z_INDEX)))
         call check(nf90_inq_varid(ncdf_id, "olzqvbar", variable_id))
         call check(nf90_get_var(ncdf_id, variable_id, current_state%global_grid%configuration%vertical%olzqvbar( &
             current_state%local_grid%local_domain_start_index(Z_INDEX):current_state%local_grid%local_domain_end_index(Z_INDEX)),&
             start=[1, current_state%local_grid%start(Z_INDEX)], count=[1, current_state%local_grid%size(Z_INDEX)]))
+        !$omp target update to(current_state%global_grid%configuration%vertical%olzqvbar( &
+        !$omp&    current_state%local_grid%local_domain_start_index(Z_INDEX):current_state%local_grid%local_domain_end_index(Z_INDEX)))
       end if
       bar_fields=bar_fields+2
     end if
@@ -131,17 +163,25 @@ contains
       if (.not. current_state%continuation_run) then
         allocate(current_state%global_grid%configuration%vertical%olqlbar(current_state%local_grid%size(Z_INDEX)), &
                  current_state%global_grid%configuration%vertical%olzqlbar(current_state%local_grid%size(Z_INDEX)))
+        !$omp target enter data map(alloc: current_state%global_grid%configuration%vertical%olqlbar)
+        !$omp target enter data map(alloc: current_state%global_grid%configuration%vertical%olzqlbar)
       else
         allocate(current_state%global_grid%configuration%vertical%olqlbar(current_state%local_grid%size(Z_INDEX)), &
                  current_state%global_grid%configuration%vertical%olzqlbar(current_state%local_grid%size(Z_INDEX)))
+        !$omp target enter data map(alloc: current_state%global_grid%configuration%vertical%olqlbar)
+        !$omp target enter data map(alloc: current_state%global_grid%configuration%vertical%olzqlbar)
         call check(nf90_inq_varid(ncdf_id, "olqlbar", variable_id))
         call check(nf90_get_var(ncdf_id, variable_id, current_state%global_grid%configuration%vertical%olqlbar( &
             current_state%local_grid%local_domain_start_index(Z_INDEX):current_state%local_grid%local_domain_end_index(Z_INDEX)),&
             start=[1, current_state%local_grid%start(Z_INDEX)], count=[1, current_state%local_grid%size(Z_INDEX)]))
+        !$omp target update to(current_state%global_grid%configuration%vertical%olqlbar( &
+        !$omp&    current_state%local_grid%local_domain_start_index(Z_INDEX):current_state%local_grid%local_domain_end_index(Z_INDEX)))
         call check(nf90_inq_varid(ncdf_id, "olzqlbar", variable_id))
         call check(nf90_get_var(ncdf_id, variable_id, current_state%global_grid%configuration%vertical%olzqlbar( &
             current_state%local_grid%local_domain_start_index(Z_INDEX):current_state%local_grid%local_domain_end_index(Z_INDEX)),&
             start=[1, current_state%local_grid%start(Z_INDEX)], count=[1, current_state%local_grid%size(Z_INDEX)]))
+        !$omp target update to(current_state%global_grid%configuration%vertical%olzqlbar( &
+        !$omp&    current_state%local_grid%local_domain_start_index(Z_INDEX):current_state%local_grid%local_domain_end_index(Z_INDEX)))
       end if
       bar_fields=bar_fields+2
     end if
@@ -149,17 +189,25 @@ contains
       if (.not. current_state%continuation_run) then
         allocate(current_state%global_grid%configuration%vertical%olqrbar(current_state%local_grid%size(Z_INDEX)), &
                  current_state%global_grid%configuration%vertical%olzqrbar(current_state%local_grid%size(Z_INDEX)))
+        !$omp target enter data map(alloc: current_state%global_grid%configuration%vertical%olqrbar)
+        !$omp target enter data map(alloc: current_state%global_grid%configuration%vertical%olzqrbar)
       else
         allocate(current_state%global_grid%configuration%vertical%olqrbar(current_state%local_grid%size(Z_INDEX)), &
                  current_state%global_grid%configuration%vertical%olzqrbar(current_state%local_grid%size(Z_INDEX)))
+        !$omp target enter data map(alloc: current_state%global_grid%configuration%vertical%olqrbar)
+        !$omp target enter data map(alloc: current_state%global_grid%configuration%vertical%olzqrbar)
         call check(nf90_inq_varid(ncdf_id, "olqrbar", variable_id))
         call check(nf90_get_var(ncdf_id, variable_id, current_state%global_grid%configuration%vertical%olqrbar( &
             current_state%local_grid%local_domain_start_index(Z_INDEX):current_state%local_grid%local_domain_end_index(Z_INDEX)),&
             start=[1, current_state%local_grid%start(Z_INDEX)], count=[1, current_state%local_grid%size(Z_INDEX)]))
+        !$omp target update to(current_state%global_grid%configuration%vertical%olqrbar( &
+        !$omp&    current_state%local_grid%local_domain_start_index(Z_INDEX):current_state%local_grid%local_domain_end_index(Z_INDEX)))
         call check(nf90_inq_varid(ncdf_id, "olzqrbar", variable_id))
         call check(nf90_get_var(ncdf_id, variable_id, current_state%global_grid%configuration%vertical%olzqrbar( &
             current_state%local_grid%local_domain_start_index(Z_INDEX):current_state%local_grid%local_domain_end_index(Z_INDEX)),&
             start=[1, current_state%local_grid%start(Z_INDEX)], count=[1, current_state%local_grid%size(Z_INDEX)]))
+        !$omp target update to(current_state%global_grid%configuration%vertical%olzqrbar( &
+        !$omp&    current_state%local_grid%local_domain_start_index(Z_INDEX):current_state%local_grid%local_domain_end_index(Z_INDEX)))
       end if
       bar_fields=bar_fields+2
     end if
@@ -167,17 +215,25 @@ contains
       if (.not. current_state%continuation_run) then
         allocate(current_state%global_grid%configuration%vertical%olqibar(current_state%local_grid%size(Z_INDEX)), &
                  current_state%global_grid%configuration%vertical%olzqibar(current_state%local_grid%size(Z_INDEX)))
+        !$omp target enter data map(alloc: current_state%global_grid%configuration%vertical%olqibar)
+        !$omp target enter data map(alloc: current_state%global_grid%configuration%vertical%olzqibar)
       else
         allocate(current_state%global_grid%configuration%vertical%olqibar(current_state%local_grid%size(Z_INDEX)), &
                  current_state%global_grid%configuration%vertical%olzqibar(current_state%local_grid%size(Z_INDEX)))
+        !$omp target enter data map(alloc: current_state%global_grid%configuration%vertical%olqibar)
+        !$omp target enter data map(alloc: current_state%global_grid%configuration%vertical%olzqibar)
         call check(nf90_inq_varid(ncdf_id, "olqibar", variable_id))
         call check(nf90_get_var(ncdf_id, variable_id, current_state%global_grid%configuration%vertical%olqibar( &
             current_state%local_grid%local_domain_start_index(Z_INDEX):current_state%local_grid%local_domain_end_index(Z_INDEX)),&
             start=[1, current_state%local_grid%start(Z_INDEX)], count=[1, current_state%local_grid%size(Z_INDEX)]))
+        !$omp target update to(current_state%global_grid%configuration%vertical%olqibar( &
+        !$omp&    current_state%local_grid%local_domain_start_index(Z_INDEX):current_state%local_grid%local_domain_end_index(Z_INDEX)))
         call check(nf90_inq_varid(ncdf_id, "olzqibar", variable_id))
         call check(nf90_get_var(ncdf_id, variable_id, current_state%global_grid%configuration%vertical%olzqibar( &
             current_state%local_grid%local_domain_start_index(Z_INDEX):current_state%local_grid%local_domain_end_index(Z_INDEX)),&
             start=[1, current_state%local_grid%start(Z_INDEX)], count=[1, current_state%local_grid%size(Z_INDEX)]))
+        !$omp target update to(current_state%global_grid%configuration%vertical%olzqibar( &
+        !$omp&    current_state%local_grid%local_domain_start_index(Z_INDEX):current_state%local_grid%local_domain_end_index(Z_INDEX)))
       end if
       bar_fields=bar_fields+2
     end if
@@ -185,17 +241,25 @@ contains
       if (.not. current_state%continuation_run) then
         allocate(current_state%global_grid%configuration%vertical%olqsbar(current_state%local_grid%size(Z_INDEX)), &
                  current_state%global_grid%configuration%vertical%olzqsbar(current_state%local_grid%size(Z_INDEX)))
+        !$omp target enter data map(alloc: current_state%global_grid%configuration%vertical%olqsbar)
+        !$omp target enter data map(alloc: current_state%global_grid%configuration%vertical%olzqsbar)
       else
         allocate(current_state%global_grid%configuration%vertical%olqsbar(current_state%local_grid%size(Z_INDEX)), &
                  current_state%global_grid%configuration%vertical%olzqsbar(current_state%local_grid%size(Z_INDEX)))
+        !$omp target enter data map(alloc: current_state%global_grid%configuration%vertical%olqsbar)
+        !$omp target enter data map(alloc: current_state%global_grid%configuration%vertical%olzqsbar)
         call check(nf90_inq_varid(ncdf_id, "olqsbar", variable_id))
         call check(nf90_get_var(ncdf_id, variable_id, current_state%global_grid%configuration%vertical%olqsbar( &
             current_state%local_grid%local_domain_start_index(Z_INDEX):current_state%local_grid%local_domain_end_index(Z_INDEX)),&
             start=[1, current_state%local_grid%start(Z_INDEX)], count=[1, current_state%local_grid%size(Z_INDEX)]))
+        !$omp target update to(current_state%global_grid%configuration%vertical%olqsbar( &
+        !$omp&    current_state%local_grid%local_domain_start_index(Z_INDEX):current_state%local_grid%local_domain_end_index(Z_INDEX)))
         call check(nf90_inq_varid(ncdf_id, "olzqsbar", variable_id))
         call check(nf90_get_var(ncdf_id, variable_id, current_state%global_grid%configuration%vertical%olzqsbar( &
             current_state%local_grid%local_domain_start_index(Z_INDEX):current_state%local_grid%local_domain_end_index(Z_INDEX)),&
             start=[1, current_state%local_grid%start(Z_INDEX)], count=[1, current_state%local_grid%size(Z_INDEX)]))
+        !$omp target update to(current_state%global_grid%configuration%vertical%olzqsbar( &
+        !$omp&    current_state%local_grid%local_domain_start_index(Z_INDEX):current_state%local_grid%local_domain_end_index(Z_INDEX)))
       end if
       bar_fields=bar_fields+2
     end if
@@ -203,17 +267,25 @@ contains
       if (.not. current_state%continuation_run) then
         allocate(current_state%global_grid%configuration%vertical%olqgbar(current_state%local_grid%size(Z_INDEX)), &
                  current_state%global_grid%configuration%vertical%olzqgbar(current_state%local_grid%size(Z_INDEX)))
+        !$omp target enter data map(alloc: current_state%global_grid%configuration%vertical%olqgbar)
+        !$omp target enter data map(alloc: current_state%global_grid%configuration%vertical%olzqgbar)
       else
         allocate(current_state%global_grid%configuration%vertical%olqgbar(current_state%local_grid%size(Z_INDEX)), &
                  current_state%global_grid%configuration%vertical%olzqgbar(current_state%local_grid%size(Z_INDEX)))
+        !$omp target enter data map(alloc: current_state%global_grid%configuration%vertical%olqgbar)
+        !$omp target enter data map(alloc: current_state%global_grid%configuration%vertical%olzqgbar)
         call check(nf90_inq_varid(ncdf_id, "olqgbar", variable_id))
         call check(nf90_get_var(ncdf_id, variable_id, current_state%global_grid%configuration%vertical%olqgbar( &
             current_state%local_grid%local_domain_start_index(Z_INDEX):current_state%local_grid%local_domain_end_index(Z_INDEX)),&
             start=[1, current_state%local_grid%start(Z_INDEX)], count=[1, current_state%local_grid%size(Z_INDEX)]))
+        !$omp target update to(current_state%global_grid%configuration%vertical%olqgbar( &
+        !$omp&    current_state%local_grid%local_domain_start_index(Z_INDEX):current_state%local_grid%local_domain_end_index(Z_INDEX)))
         call check(nf90_inq_varid(ncdf_id, "olzqgbar", variable_id))
         call check(nf90_get_var(ncdf_id, variable_id, current_state%global_grid%configuration%vertical%olzqgbar( &
             current_state%local_grid%local_domain_start_index(Z_INDEX):current_state%local_grid%local_domain_end_index(Z_INDEX)),&
             start=[1, current_state%local_grid%start(Z_INDEX)], count=[1, current_state%local_grid%size(Z_INDEX)]))
+        !$omp target update to(current_state%global_grid%configuration%vertical%olzqgbar( &
+        !$omp&    current_state%local_grid%local_domain_start_index(Z_INDEX):current_state%local_grid%local_domain_end_index(Z_INDEX)))
       end if
       bar_fields=bar_fields+2
     end if
@@ -221,19 +293,27 @@ contains
       if (.not. current_state%continuation_run) then
         allocate(current_state%global_grid%configuration%vertical%olqAitkenSolMassbar(current_state%local_grid%size(Z_INDEX)), &
                  current_state%global_grid%configuration%vertical%olzqAitkenSolMassbar(current_state%local_grid%size(Z_INDEX)))
+        !$omp target enter data map(alloc: current_state%global_grid%configuration%vertical%olqAitkenSolMassbar)
+        !$omp target enter data map(alloc: current_state%global_grid%configuration%vertical%olzqAitkenSolMassbar)
       else
         allocate(current_state%global_grid%configuration%vertical%olqAitkenSolMassbar(current_state%local_grid%size(Z_INDEX)), &
                  current_state%global_grid%configuration%vertical%olzqAitkenSolMassbar(current_state%local_grid%size(Z_INDEX)))
+        !$omp target enter data map(alloc: current_state%global_grid%configuration%vertical%olqAitkenSolMassbar)
+        !$omp target enter data map(alloc: current_state%global_grid%configuration%vertical%olzqAitkenSolMassbar)
         call check(nf90_inq_varid(ncdf_id, "olqAitkenSolMassbar", variable_id))
         call check(nf90_get_var(ncdf_id, variable_id, &
             current_state%global_grid%configuration%vertical%olqAitkenSolMassbar( &
             current_state%local_grid%local_domain_start_index(Z_INDEX):current_state%local_grid%local_domain_end_index(Z_INDEX)),&
             start=[1, current_state%local_grid%start(Z_INDEX)], count=[1, current_state%local_grid%size(Z_INDEX)]))
+        !$omp target update to(current_state%global_grid%configuration%vertical%olqAitkenSolMassbar( &
+        !$omp&    current_state%local_grid%local_domain_start_index(Z_INDEX):current_state%local_grid%local_domain_end_index(Z_INDEX)))
         call check(nf90_inq_varid(ncdf_id, "olzqAitkenSolMassbar", variable_id))
         call check(nf90_get_var(ncdf_id, variable_id, &
             current_state%global_grid%configuration%vertical%olzqAitkenSolMassbar( &
             current_state%local_grid%local_domain_start_index(Z_INDEX):current_state%local_grid%local_domain_end_index(Z_INDEX)),&
             start=[1, current_state%local_grid%start(Z_INDEX)], count=[1, current_state%local_grid%size(Z_INDEX)]))
+        !$omp target update to(current_state%global_grid%configuration%vertical%olzqAitkenSolMassbar( &
+        !$omp&    current_state%local_grid%local_domain_start_index(Z_INDEX):current_state%local_grid%local_domain_end_index(Z_INDEX)))
       end if
       bar_fields=bar_fields+2
     end if
@@ -241,19 +321,27 @@ contains
       if (.not. current_state%continuation_run) then
         allocate(current_state%global_grid%configuration%vertical%olqAccumSolMassbar(current_state%local_grid%size(Z_INDEX)), &
                  current_state%global_grid%configuration%vertical%olzqAccumSolMassbar(current_state%local_grid%size(Z_INDEX)))
+        !$omp target enter data map(alloc: current_state%global_grid%configuration%vertical%olqAccumSolMassbar)
+        !$omp target enter data map(alloc: current_state%global_grid%configuration%vertical%olzqAccumSolMassbar)
       else
         allocate(current_state%global_grid%configuration%vertical%olqAccumSolMassbar(current_state%local_grid%size(Z_INDEX)), &
                  current_state%global_grid%configuration%vertical%olzqAccumSolMassbar(current_state%local_grid%size(Z_INDEX)))
+        !$omp target enter data map(alloc: current_state%global_grid%configuration%vertical%olqAccumSolMassbar)
+        !$omp target enter data map(alloc: current_state%global_grid%configuration%vertical%olzqAccumSolMassbar)
         call check(nf90_inq_varid(ncdf_id, "olqAccumSolMassbar", variable_id))
         call check(nf90_get_var(ncdf_id, variable_id, &
             current_state%global_grid%configuration%vertical%olqAccumSolMassbar( &
             current_state%local_grid%local_domain_start_index(Z_INDEX):current_state%local_grid%local_domain_end_index(Z_INDEX)),&
             start=[1, current_state%local_grid%start(Z_INDEX)], count=[1, current_state%local_grid%size(Z_INDEX)]))
+        !$omp target update to(current_state%global_grid%configuration%vertical%olqAccumSolMassbar( &
+        !$omp&    current_state%local_grid%local_domain_start_index(Z_INDEX):current_state%local_grid%local_domain_end_index(Z_INDEX)))
         call check(nf90_inq_varid(ncdf_id, "olzqAccumSolMassbar", variable_id))
         call check(nf90_get_var(ncdf_id, variable_id, &
             current_state%global_grid%configuration%vertical%olzqAccumSolMassbar( &
             current_state%local_grid%local_domain_start_index(Z_INDEX):current_state%local_grid%local_domain_end_index(Z_INDEX)),&
             start=[1, current_state%local_grid%start(Z_INDEX)], count=[1, current_state%local_grid%size(Z_INDEX)]))
+        !$omp target update to(current_state%global_grid%configuration%vertical%olzqAccumSolMassbar( &
+        !$omp&    current_state%local_grid%local_domain_start_index(Z_INDEX):current_state%local_grid%local_domain_end_index(Z_INDEX)))
       end if
       bar_fields=bar_fields+2
     end if
@@ -261,19 +349,27 @@ contains
       if (.not. current_state%continuation_run) then
         allocate(current_state%global_grid%configuration%vertical%olqAccumInsolMassbar(current_state%local_grid%size(Z_INDEX)), &
                  current_state%global_grid%configuration%vertical%olzqAccumInsolMassbar(current_state%local_grid%size(Z_INDEX)))
+        !$omp target enter data map(alloc: current_state%global_grid%configuration%vertical%olqAccumInsolMassbar)
+        !$omp target enter data map(alloc: current_state%global_grid%configuration%vertical%olzqAccumInsolMassbar)
       else
         allocate(current_state%global_grid%configuration%vertical%olqAccumInsolMassbar(current_state%local_grid%size(Z_INDEX)), &
                  current_state%global_grid%configuration%vertical%olzqAccumInsolMassbar(current_state%local_grid%size(Z_INDEX)))
+        !$omp target enter data map(alloc: current_state%global_grid%configuration%vertical%olqAccumInsolMassbar)
+        !$omp target enter data map(alloc: current_state%global_grid%configuration%vertical%olzqAccumInsolMassbar)
         call check(nf90_inq_varid(ncdf_id, "olqAccumInsolMassbar", variable_id))
         call check(nf90_get_var(ncdf_id, variable_id, &
             current_state%global_grid%configuration%vertical%olqAccumInsolMassbar( &
             current_state%local_grid%local_domain_start_index(Z_INDEX):current_state%local_grid%local_domain_end_index(Z_INDEX)),&
             start=[1, current_state%local_grid%start(Z_INDEX)], count=[1, current_state%local_grid%size(Z_INDEX)]))
+        !$omp target update to(current_state%global_grid%configuration%vertical%olqAccumInsolMassbar( &
+        !$omp&    current_state%local_grid%local_domain_start_index(Z_INDEX):current_state%local_grid%local_domain_end_index(Z_INDEX)))
         call check(nf90_inq_varid(ncdf_id, "olzqAccumInsolMassbar", variable_id))
         call check(nf90_get_var(ncdf_id, variable_id, &
             current_state%global_grid%configuration%vertical%olzqAccumInsolMassbar( &
             current_state%local_grid%local_domain_start_index(Z_INDEX):current_state%local_grid%local_domain_end_index(Z_INDEX)),&
             start=[1, current_state%local_grid%start(Z_INDEX)], count=[1, current_state%local_grid%size(Z_INDEX)]))
+        !$omp target update to(current_state%global_grid%configuration%vertical%olzqAccumInsolMassbar( &
+        !$omp&    current_state%local_grid%local_domain_start_index(Z_INDEX):current_state%local_grid%local_domain_end_index(Z_INDEX)))
       end if
       bar_fields=bar_fields+2
     end if
@@ -281,19 +377,27 @@ contains
       if (.not. current_state%continuation_run) then
         allocate(current_state%global_grid%configuration%vertical%olqCoarseSolMassbar(current_state%local_grid%size(Z_INDEX)), &
                  current_state%global_grid%configuration%vertical%olzqCoarseSolMassbar(current_state%local_grid%size(Z_INDEX)))
+        !$omp target enter data map(alloc: current_state%global_grid%configuration%vertical%olqCoarseSolMassbar)
+        !$omp target enter data map(alloc: current_state%global_grid%configuration%vertical%olzqCoarseSolMassbar)
       else
         allocate(current_state%global_grid%configuration%vertical%olqCoarseSolMassbar(current_state%local_grid%size(Z_INDEX)), &
                  current_state%global_grid%configuration%vertical%olzqCoarseSolMassbar(current_state%local_grid%size(Z_INDEX)))
+        !$omp target enter data map(alloc: current_state%global_grid%configuration%vertical%olqCoarseSolMassbar)
+        !$omp target enter data map(alloc: current_state%global_grid%configuration%vertical%olzqCoarseSolMassbar)
         call check(nf90_inq_varid(ncdf_id, "olqCoarseSolMassbar", variable_id))
         call check(nf90_get_var(ncdf_id, variable_id, &
             current_state%global_grid%configuration%vertical%olqCoarseSolMassbar( &
             current_state%local_grid%local_domain_start_index(Z_INDEX):current_state%local_grid%local_domain_end_index(Z_INDEX)),&
             start=[1, current_state%local_grid%start(Z_INDEX)], count=[1, current_state%local_grid%size(Z_INDEX)]))
+        !$omp target update to(current_state%global_grid%configuration%vertical%olqCoarseSolMassbar( &
+        !$omp&    current_state%local_grid%local_domain_start_index(Z_INDEX):current_state%local_grid%local_domain_end_index(Z_INDEX)))
         call check(nf90_inq_varid(ncdf_id, "olzqCoarseSolMassbar", variable_id))
         call check(nf90_get_var(ncdf_id, variable_id, &
             current_state%global_grid%configuration%vertical%olzqCoarseSolMassbar( &
             current_state%local_grid%local_domain_start_index(Z_INDEX):current_state%local_grid%local_domain_end_index(Z_INDEX)),&
             start=[1, current_state%local_grid%start(Z_INDEX)], count=[1, current_state%local_grid%size(Z_INDEX)]))
+        !$omp target update to(current_state%global_grid%configuration%vertical%olzqCoarseSolMassbar( &
+        !$omp&    current_state%local_grid%local_domain_start_index(Z_INDEX):current_state%local_grid%local_domain_end_index(Z_INDEX)))
       end if
       bar_fields=bar_fields+2
     end if
@@ -301,19 +405,27 @@ contains
       if (.not. current_state%continuation_run) then
         allocate(current_state%global_grid%configuration%vertical%olqCoarseDustMassbar(current_state%local_grid%size(Z_INDEX)), &
                  current_state%global_grid%configuration%vertical%olzqCoarseDustMassbar(current_state%local_grid%size(Z_INDEX)))
+        !$omp target enter data map(alloc: current_state%global_grid%configuration%vertical%olqCoarseDustMassbar)
+        !$omp target enter data map(alloc: current_state%global_grid%configuration%vertical%olzqCoarseDustMassbar)
       else
         allocate(current_state%global_grid%configuration%vertical%olqCoarseDustMassbar(current_state%local_grid%size(Z_INDEX)), &
                  current_state%global_grid%configuration%vertical%olzqCoarseDustMassbar(current_state%local_grid%size(Z_INDEX)))
+        !$omp target enter data map(alloc: current_state%global_grid%configuration%vertical%olqCoarseDustMassbar)
+        !$omp target enter data map(alloc: current_state%global_grid%configuration%vertical%olzqCoarseDustMassbar)
         call check(nf90_inq_varid(ncdf_id, "olqCoarseDustMassbar", variable_id))
         call check(nf90_get_var(ncdf_id, variable_id, &
             current_state%global_grid%configuration%vertical%olqCoarseDustMassbar( &
             current_state%local_grid%local_domain_start_index(Z_INDEX):current_state%local_grid%local_domain_end_index(Z_INDEX)),&
             start=[1, current_state%local_grid%start(Z_INDEX)], count=[1, current_state%local_grid%size(Z_INDEX)]))
+        !$omp target update to(current_state%global_grid%configuration%vertical%olqCoarseDustMassbar( &
+        !$omp&    current_state%local_grid%local_domain_start_index(Z_INDEX):current_state%local_grid%local_domain_end_index(Z_INDEX)))
         call check(nf90_inq_varid(ncdf_id, "olzqCoarseDustMassbar", variable_id))
         call check(nf90_get_var(ncdf_id, variable_id, &
             current_state%global_grid%configuration%vertical%olzqCoarseDustMassbar( &
             current_state%local_grid%local_domain_start_index(Z_INDEX):current_state%local_grid%local_domain_end_index(Z_INDEX)),&
             start=[1, current_state%local_grid%start(Z_INDEX)], count=[1, current_state%local_grid%size(Z_INDEX)]))
+        !$omp target update to(current_state%global_grid%configuration%vertical%olzqCoarseDustMassbar( &
+        !$omp&    current_state%local_grid%local_domain_start_index(Z_INDEX):current_state%local_grid%local_domain_end_index(Z_INDEX)))
       end if
       bar_fields=bar_fields+2
     end if
@@ -323,17 +435,25 @@ contains
       if (.not. current_state%continuation_run) then
         allocate(current_state%global_grid%configuration%vertical%olnlbar(current_state%local_grid%size(Z_INDEX)), &
                  current_state%global_grid%configuration%vertical%olznlbar(current_state%local_grid%size(Z_INDEX)))
+        !$omp target enter data map(alloc: current_state%global_grid%configuration%vertical%olnlbar)
+        !$omp target enter data map(alloc: current_state%global_grid%configuration%vertical%olznlbar)
       else
         allocate(current_state%global_grid%configuration%vertical%olnlbar(current_state%local_grid%size(Z_INDEX)), &
                  current_state%global_grid%configuration%vertical%olznlbar(current_state%local_grid%size(Z_INDEX)))
+        !$omp target enter data map(alloc: current_state%global_grid%configuration%vertical%olnlbar)
+        !$omp target enter data map(alloc: current_state%global_grid%configuration%vertical%olznlbar)
         call check(nf90_inq_varid(ncdf_id, "olnlbar", variable_id))
         call check(nf90_get_var(ncdf_id, variable_id, current_state%global_grid%configuration%vertical%olnlbar( &
             current_state%local_grid%local_domain_start_index(Z_INDEX):current_state%local_grid%local_domain_end_index(Z_INDEX)),&
             start=[1, current_state%local_grid%start(Z_INDEX)], count=[1, current_state%local_grid%size(Z_INDEX)]))
+        !$omp target update to(current_state%global_grid%configuration%vertical%olnlbar( &
+        !$omp&    current_state%local_grid%local_domain_start_index(Z_INDEX):current_state%local_grid%local_domain_end_index(Z_INDEX)))
         call check(nf90_inq_varid(ncdf_id, "olznlbar", variable_id))
         call check(nf90_get_var(ncdf_id, variable_id, current_state%global_grid%configuration%vertical%olznlbar( &
             current_state%local_grid%local_domain_start_index(Z_INDEX):current_state%local_grid%local_domain_end_index(Z_INDEX)),&
             start=[1, current_state%local_grid%start(Z_INDEX)], count=[1, current_state%local_grid%size(Z_INDEX)]))
+        !$omp target update to(current_state%global_grid%configuration%vertical%olznlbar( &
+        !$omp&    current_state%local_grid%local_domain_start_index(Z_INDEX):current_state%local_grid%local_domain_end_index(Z_INDEX)))
       end if
       bar_fields=bar_fields+2
     end if
@@ -341,17 +461,25 @@ contains
       if (.not. current_state%continuation_run) then
         allocate(current_state%global_grid%configuration%vertical%olnrbar(current_state%local_grid%size(Z_INDEX)), &
                  current_state%global_grid%configuration%vertical%olznrbar(current_state%local_grid%size(Z_INDEX)))
+        !$omp target enter data map(alloc: current_state%global_grid%configuration%vertical%olnrbar)
+        !$omp target enter data map(alloc: current_state%global_grid%configuration%vertical%olznrbar)
       else
         allocate(current_state%global_grid%configuration%vertical%olnrbar(current_state%local_grid%size(Z_INDEX)), &
                  current_state%global_grid%configuration%vertical%olznrbar(current_state%local_grid%size(Z_INDEX)))
+        !$omp target enter data map(alloc: current_state%global_grid%configuration%vertical%olnrbar)
+        !$omp target enter data map(alloc: current_state%global_grid%configuration%vertical%olznrbar)
         call check(nf90_inq_varid(ncdf_id, "olnrbar", variable_id))
         call check(nf90_get_var(ncdf_id, variable_id, current_state%global_grid%configuration%vertical%olnrbar( &
             current_state%local_grid%local_domain_start_index(Z_INDEX):current_state%local_grid%local_domain_end_index(Z_INDEX)),&
             start=[1, current_state%local_grid%start(Z_INDEX)], count=[1, current_state%local_grid%size(Z_INDEX)]))
+        !$omp target update to(current_state%global_grid%configuration%vertical%olnrbar( &
+        !$omp&    current_state%local_grid%local_domain_start_index(Z_INDEX):current_state%local_grid%local_domain_end_index(Z_INDEX)))
         call check(nf90_inq_varid(ncdf_id, "olznrbar", variable_id))
         call check(nf90_get_var(ncdf_id, variable_id, current_state%global_grid%configuration%vertical%olznrbar( &
             current_state%local_grid%local_domain_start_index(Z_INDEX):current_state%local_grid%local_domain_end_index(Z_INDEX)),&
             start=[1, current_state%local_grid%start(Z_INDEX)], count=[1, current_state%local_grid%size(Z_INDEX)]))
+        !$omp target update to(current_state%global_grid%configuration%vertical%olznrbar( &
+        !$omp&    current_state%local_grid%local_domain_start_index(Z_INDEX):current_state%local_grid%local_domain_end_index(Z_INDEX)))
       end if
       bar_fields=bar_fields+2
     end if
@@ -359,17 +487,25 @@ contains
       if (.not. current_state%continuation_run) then
         allocate(current_state%global_grid%configuration%vertical%olnibar(current_state%local_grid%size(Z_INDEX)), &
                  current_state%global_grid%configuration%vertical%olznibar(current_state%local_grid%size(Z_INDEX)))
+        !$omp target enter data map(alloc: current_state%global_grid%configuration%vertical%olnibar)
+        !$omp target enter data map(alloc: current_state%global_grid%configuration%vertical%olznibar)
       else
         allocate(current_state%global_grid%configuration%vertical%olnibar(current_state%local_grid%size(Z_INDEX)), &
                  current_state%global_grid%configuration%vertical%olznibar(current_state%local_grid%size(Z_INDEX)))
+        !$omp target enter data map(alloc: current_state%global_grid%configuration%vertical%olnibar)
+        !$omp target enter data map(alloc: current_state%global_grid%configuration%vertical%olznibar)
         call check(nf90_inq_varid(ncdf_id, "olnibar", variable_id))
         call check(nf90_get_var(ncdf_id, variable_id, current_state%global_grid%configuration%vertical%olnibar( &
             current_state%local_grid%local_domain_start_index(Z_INDEX):current_state%local_grid%local_domain_end_index(Z_INDEX)),&
             start=[1, current_state%local_grid%start(Z_INDEX)], count=[1, current_state%local_grid%size(Z_INDEX)]))
+        !$omp target update to(current_state%global_grid%configuration%vertical%olnibar( &
+        !$omp&    current_state%local_grid%local_domain_start_index(Z_INDEX):current_state%local_grid%local_domain_end_index(Z_INDEX)))
         call check(nf90_inq_varid(ncdf_id, "olznibar", variable_id))
         call check(nf90_get_var(ncdf_id, variable_id, current_state%global_grid%configuration%vertical%olznibar( &
             current_state%local_grid%local_domain_start_index(Z_INDEX):current_state%local_grid%local_domain_end_index(Z_INDEX)),&
             start=[1, current_state%local_grid%start(Z_INDEX)], count=[1, current_state%local_grid%size(Z_INDEX)]))
+        !$omp target update to(current_state%global_grid%configuration%vertical%olznibar( &
+        !$omp&    current_state%local_grid%local_domain_start_index(Z_INDEX):current_state%local_grid%local_domain_end_index(Z_INDEX)))
       end if
       bar_fields=bar_fields+2
     end if
@@ -377,17 +513,25 @@ contains
       if (.not. current_state%continuation_run) then
         allocate(current_state%global_grid%configuration%vertical%olnsbar(current_state%local_grid%size(Z_INDEX)), &
                  current_state%global_grid%configuration%vertical%olznsbar(current_state%local_grid%size(Z_INDEX)))
+        !$omp target enter data map(alloc: current_state%global_grid%configuration%vertical%olnsbar)
+        !$omp target enter data map(alloc: current_state%global_grid%configuration%vertical%olznsbar)
       else
         allocate(current_state%global_grid%configuration%vertical%olnsbar(current_state%local_grid%size(Z_INDEX)), &
                  current_state%global_grid%configuration%vertical%olznsbar(current_state%local_grid%size(Z_INDEX)))
+        !$omp target enter data map(alloc: current_state%global_grid%configuration%vertical%olnsbar)
+        !$omp target enter data map(alloc: current_state%global_grid%configuration%vertical%olznsbar)
         call check(nf90_inq_varid(ncdf_id, "olnsbar", variable_id))
         call check(nf90_get_var(ncdf_id, variable_id, current_state%global_grid%configuration%vertical%olnsbar( &
             current_state%local_grid%local_domain_start_index(Z_INDEX):current_state%local_grid%local_domain_end_index(Z_INDEX)),&
             start=[1, current_state%local_grid%start(Z_INDEX)], count=[1, current_state%local_grid%size(Z_INDEX)]))
+        !$omp target update to(current_state%global_grid%configuration%vertical%olnsbar( &
+        !$omp&    current_state%local_grid%local_domain_start_index(Z_INDEX):current_state%local_grid%local_domain_end_index(Z_INDEX)))
         call check(nf90_inq_varid(ncdf_id, "olznsbar", variable_id))
         call check(nf90_get_var(ncdf_id, variable_id, current_state%global_grid%configuration%vertical%olznsbar( &
             current_state%local_grid%local_domain_start_index(Z_INDEX):current_state%local_grid%local_domain_end_index(Z_INDEX)),&
             start=[1, current_state%local_grid%start(Z_INDEX)], count=[1, current_state%local_grid%size(Z_INDEX)]))
+        !$omp target update to(current_state%global_grid%configuration%vertical%olznsbar( &
+        !$omp&    current_state%local_grid%local_domain_start_index(Z_INDEX):current_state%local_grid%local_domain_end_index(Z_INDEX)))
       end if
       bar_fields=bar_fields+2
     end if
@@ -395,17 +539,25 @@ contains
       if (.not. current_state%continuation_run) then
         allocate(current_state%global_grid%configuration%vertical%olngbar(current_state%local_grid%size(Z_INDEX)), &
                  current_state%global_grid%configuration%vertical%olzngbar(current_state%local_grid%size(Z_INDEX)))
+        !$omp target enter data map(alloc: current_state%global_grid%configuration%vertical%olngbar)
+        !$omp target enter data map(alloc: current_state%global_grid%configuration%vertical%olzngbar)
       else
         allocate(current_state%global_grid%configuration%vertical%olngbar(current_state%local_grid%size(Z_INDEX)), &
                  current_state%global_grid%configuration%vertical%olzngbar(current_state%local_grid%size(Z_INDEX)))
+        !$omp target enter data map(alloc: current_state%global_grid%configuration%vertical%olngbar)
+        !$omp target enter data map(alloc: current_state%global_grid%configuration%vertical%olzngbar)
         call check(nf90_inq_varid(ncdf_id, "olngbar", variable_id))
         call check(nf90_get_var(ncdf_id, variable_id, current_state%global_grid%configuration%vertical%olngbar( &
             current_state%local_grid%local_domain_start_index(Z_INDEX):current_state%local_grid%local_domain_end_index(Z_INDEX)),&
             start=[1, current_state%local_grid%start(Z_INDEX)], count=[1, current_state%local_grid%size(Z_INDEX)]))
+        !$omp target update to(current_state%global_grid%configuration%vertical%olngbar( &
+        !$omp&    current_state%local_grid%local_domain_start_index(Z_INDEX):current_state%local_grid%local_domain_end_index(Z_INDEX)))
         call check(nf90_inq_varid(ncdf_id, "olzngbar", variable_id))
         call check(nf90_get_var(ncdf_id, variable_id, current_state%global_grid%configuration%vertical%olzngbar( &
             current_state%local_grid%local_domain_start_index(Z_INDEX):current_state%local_grid%local_domain_end_index(Z_INDEX)),&
             start=[1, current_state%local_grid%start(Z_INDEX)], count=[1, current_state%local_grid%size(Z_INDEX)]))
+        !$omp target update to(current_state%global_grid%configuration%vertical%olzngbar( &
+        !$omp&    current_state%local_grid%local_domain_start_index(Z_INDEX):current_state%local_grid%local_domain_end_index(Z_INDEX)))
       end if
       bar_fields=bar_fields+2
     end if
@@ -413,19 +565,27 @@ contains
       if (.not. current_state%continuation_run) then
         allocate(current_state%global_grid%configuration%vertical%olnAitkenSolNumberbar(current_state%local_grid%size(Z_INDEX)), &
                  current_state%global_grid%configuration%vertical%olznAitkenSolNumberbar(current_state%local_grid%size(Z_INDEX)))
+        !$omp target enter data map(alloc: current_state%global_grid%configuration%vertical%olnAitkenSolNumberbar)
+        !$omp target enter data map(alloc: current_state%global_grid%configuration%vertical%olznAitkenSolNumberbar)
       else
         allocate(current_state%global_grid%configuration%vertical%olnAitkenSolNumberbar(current_state%local_grid%size(Z_INDEX)), &
                  current_state%global_grid%configuration%vertical%olznAitkenSolNumberbar(current_state%local_grid%size(Z_INDEX)))
+        !$omp target enter data map(alloc: current_state%global_grid%configuration%vertical%olnAitkenSolNumberbar)
+        !$omp target enter data map(alloc: current_state%global_grid%configuration%vertical%olznAitkenSolNumberbar)
         call check(nf90_inq_varid(ncdf_id, "olnAitkenSolNumberbar", variable_id))
         call check(nf90_get_var(ncdf_id, variable_id, &
             current_state%global_grid%configuration%vertical%olnAitkenSolNumberbar( &
             current_state%local_grid%local_domain_start_index(Z_INDEX):current_state%local_grid%local_domain_end_index(Z_INDEX)),&
             start=[1, current_state%local_grid%start(Z_INDEX)], count=[1, current_state%local_grid%size(Z_INDEX)]))
+        !$omp target update to(current_state%global_grid%configuration%vertical%olnAitkenSolNumberbar( &
+        !$omp&    current_state%local_grid%local_domain_start_index(Z_INDEX):current_state%local_grid%local_domain_end_index(Z_INDEX)))
         call check(nf90_inq_varid(ncdf_id, "olznAitkenSolNumberbar", variable_id))
         call check(nf90_get_var(ncdf_id, variable_id, &
             current_state%global_grid%configuration%vertical%olznAitkenSolNumberbar( &
             current_state%local_grid%local_domain_start_index(Z_INDEX):current_state%local_grid%local_domain_end_index(Z_INDEX)),&
             start=[1, current_state%local_grid%start(Z_INDEX)], count=[1, current_state%local_grid%size(Z_INDEX)]))
+        !$omp target update to(current_state%global_grid%configuration%vertical%olznAitkenSolNumberbar( &
+        !$omp&    current_state%local_grid%local_domain_start_index(Z_INDEX):current_state%local_grid%local_domain_end_index(Z_INDEX)))
       end if
       bar_fields=bar_fields+2
     end if
@@ -433,19 +593,27 @@ contains
       if (.not. current_state%continuation_run) then
         allocate(current_state%global_grid%configuration%vertical%olnAccumSolNumberbar(current_state%local_grid%size(Z_INDEX)), &
                  current_state%global_grid%configuration%vertical%olznAccumSolNumberbar(current_state%local_grid%size(Z_INDEX)))
+        !$omp target enter data map(alloc: current_state%global_grid%configuration%vertical%olnAccumSolNumberbar)
+        !$omp target enter data map(alloc: current_state%global_grid%configuration%vertical%olznAccumSolNumberbar)
       else
         allocate(current_state%global_grid%configuration%vertical%olnAccumSolNumberbar(current_state%local_grid%size(Z_INDEX)), &
                  current_state%global_grid%configuration%vertical%olznAccumSolNumberbar(current_state%local_grid%size(Z_INDEX)))
+        !$omp target enter data map(alloc: current_state%global_grid%configuration%vertical%olnAccumSolNumberbar)
+        !$omp target enter data map(alloc: current_state%global_grid%configuration%vertical%olznAccumSolNumberbar)
         call check(nf90_inq_varid(ncdf_id, "olnAccumSolNumberbar", variable_id))
         call check(nf90_get_var(ncdf_id, variable_id, &
             current_state%global_grid%configuration%vertical%olnAccumSolNumberbar( &
             current_state%local_grid%local_domain_start_index(Z_INDEX):current_state%local_grid%local_domain_end_index(Z_INDEX)),&
             start=[1, current_state%local_grid%start(Z_INDEX)], count=[1, current_state%local_grid%size(Z_INDEX)]))
+        !$omp target update to(current_state%global_grid%configuration%vertical%olnAccumSolNumberbar( &
+        !$omp&    current_state%local_grid%local_domain_start_index(Z_INDEX):current_state%local_grid%local_domain_end_index(Z_INDEX)))
         call check(nf90_inq_varid(ncdf_id, "olznAccumSolNumberbar", variable_id))
         call check(nf90_get_var(ncdf_id, variable_id, &
             current_state%global_grid%configuration%vertical%olznAccumSolNumberbar( &
             current_state%local_grid%local_domain_start_index(Z_INDEX):current_state%local_grid%local_domain_end_index(Z_INDEX)),&
             start=[1, current_state%local_grid%start(Z_INDEX)], count=[1, current_state%local_grid%size(Z_INDEX)]))
+        !$omp target update to(current_state%global_grid%configuration%vertical%olznAccumSolNumberbar( &
+        !$omp&    current_state%local_grid%local_domain_start_index(Z_INDEX):current_state%local_grid%local_domain_end_index(Z_INDEX)))
       end if
       bar_fields=bar_fields+2
     end if
@@ -453,19 +621,27 @@ contains
       if (.not. current_state%continuation_run) then
         allocate(current_state%global_grid%configuration%vertical%olnAccumInsolNumberbar(current_state%local_grid%size(Z_INDEX)), &
                  current_state%global_grid%configuration%vertical%olznAccumInsolNumberbar(current_state%local_grid%size(Z_INDEX)))
+        !$omp target enter data map(alloc: current_state%global_grid%configuration%vertical%olnAccumInsolNumberbar)
+        !$omp target enter data map(alloc: current_state%global_grid%configuration%vertical%olznAccumInsolNumberbar)
       else
         allocate(current_state%global_grid%configuration%vertical%olnAccumInsolNumberbar(current_state%local_grid%size(Z_INDEX)), &
                  current_state%global_grid%configuration%vertical%olznAccumInsolNumberbar(current_state%local_grid%size(Z_INDEX)))
+        !$omp target enter data map(alloc: current_state%global_grid%configuration%vertical%olnAccumInsolNumberbar)
+        !$omp target enter data map(alloc: current_state%global_grid%configuration%vertical%olznAccumInsolNumberbar)
         call check(nf90_inq_varid(ncdf_id, "olnAccumInsolNumberbar", variable_id))
         call check(nf90_get_var(ncdf_id, variable_id, &
             current_state%global_grid%configuration%vertical%olnAccumInsolNumberbar( &
             current_state%local_grid%local_domain_start_index(Z_INDEX):current_state%local_grid%local_domain_end_index(Z_INDEX)),&
             start=[1, current_state%local_grid%start(Z_INDEX)], count=[1, current_state%local_grid%size(Z_INDEX)]))
+        !$omp target update to(current_state%global_grid%configuration%vertical%olnAccumInsolNumberbar( &
+        !$omp&    current_state%local_grid%local_domain_start_index(Z_INDEX):current_state%local_grid%local_domain_end_index(Z_INDEX)))
         call check(nf90_inq_varid(ncdf_id, "olznAccumInsolNumberbar", variable_id))
         call check(nf90_get_var(ncdf_id, variable_id, &
             current_state%global_grid%configuration%vertical%olznAccumInsolNumberbar( &
             current_state%local_grid%local_domain_start_index(Z_INDEX):current_state%local_grid%local_domain_end_index(Z_INDEX)),&
             start=[1, current_state%local_grid%start(Z_INDEX)], count=[1, current_state%local_grid%size(Z_INDEX)]))
+        !$omp target update to(current_state%global_grid%configuration%vertical%olznAccumInsolNumberbar( &
+        !$omp&    current_state%local_grid%local_domain_start_index(Z_INDEX):current_state%local_grid%local_domain_end_index(Z_INDEX)))
       end if
       bar_fields=bar_fields+2
     end if
@@ -473,19 +649,27 @@ contains
       if (.not. current_state%continuation_run) then
         allocate(current_state%global_grid%configuration%vertical%olnCoarseSolNumberbar(current_state%local_grid%size(Z_INDEX)), &
                  current_state%global_grid%configuration%vertical%olznCoarseSolNumberbar(current_state%local_grid%size(Z_INDEX)))
+        !$omp target enter data map(alloc: current_state%global_grid%configuration%vertical%olnCoarseSolNumberbar)
+        !$omp target enter data map(alloc: current_state%global_grid%configuration%vertical%olznCoarseSolNumberbar)
       else
         allocate(current_state%global_grid%configuration%vertical%olnCoarseSolNumberbar(current_state%local_grid%size(Z_INDEX)), &
                  current_state%global_grid%configuration%vertical%olznCoarseSolNumberbar(current_state%local_grid%size(Z_INDEX)))
+        !$omp target enter data map(alloc: current_state%global_grid%configuration%vertical%olnCoarseSolNumberbar)
+        !$omp target enter data map(alloc: current_state%global_grid%configuration%vertical%olznCoarseSolNumberbar)
         call check(nf90_inq_varid(ncdf_id, "olnCoarseSolNumberbar", variable_id))
         call check(nf90_get_var(ncdf_id, variable_id, &
             current_state%global_grid%configuration%vertical%olnCoarseSolNumberbar( &
             current_state%local_grid%local_domain_start_index(Z_INDEX):current_state%local_grid%local_domain_end_index(Z_INDEX)),&
             start=[1, current_state%local_grid%start(Z_INDEX)], count=[1, current_state%local_grid%size(Z_INDEX)]))
+        !$omp target update to(current_state%global_grid%configuration%vertical%olnCoarseSolNumberbar( &
+        !$omp&    current_state%local_grid%local_domain_start_index(Z_INDEX):current_state%local_grid%local_domain_end_index(Z_INDEX)))
         call check(nf90_inq_varid(ncdf_id, "olznCoarseSolNumberbar", variable_id))
         call check(nf90_get_var(ncdf_id, variable_id, &
             current_state%global_grid%configuration%vertical%olznCoarseSolNumberbar( &
             current_state%local_grid%local_domain_start_index(Z_INDEX):current_state%local_grid%local_domain_end_index(Z_INDEX)),&
             start=[1, current_state%local_grid%start(Z_INDEX)], count=[1, current_state%local_grid%size(Z_INDEX)]))
+        !$omp target update to(current_state%global_grid%configuration%vertical%olznCoarseSolNumberbar( &
+        !$omp&    current_state%local_grid%local_domain_start_index(Z_INDEX):current_state%local_grid%local_domain_end_index(Z_INDEX)))
       end if
       bar_fields=bar_fields+2
     end if
@@ -493,19 +677,27 @@ contains
       if (.not. current_state%continuation_run) then
         allocate(current_state%global_grid%configuration%vertical%olnCoarseDustnumberbar(current_state%local_grid%size(Z_INDEX)), &
                  current_state%global_grid%configuration%vertical%olznCoarseDustnumberbar(current_state%local_grid%size(Z_INDEX)))
+        !$omp target enter data map(alloc: current_state%global_grid%configuration%vertical%olnCoarseDustnumberbar)
+        !$omp target enter data map(alloc: current_state%global_grid%configuration%vertical%olznCoarseDustnumberbar)
       else
         allocate(current_state%global_grid%configuration%vertical%olnCoarseDustnumberbar(current_state%local_grid%size(Z_INDEX)), &
                  current_state%global_grid%configuration%vertical%olznCoarseDustnumberbar(current_state%local_grid%size(Z_INDEX)))
+        !$omp target enter data map(alloc: current_state%global_grid%configuration%vertical%olnCoarseDustnumberbar)
+        !$omp target enter data map(alloc: current_state%global_grid%configuration%vertical%olznCoarseDustnumberbar)
         call check(nf90_inq_varid(ncdf_id, "olnCoarseDustnumberbar", variable_id))
         call check(nf90_get_var(ncdf_id, variable_id, &
             current_state%global_grid%configuration%vertical%olnCoarseDustnumberbar( &
             current_state%local_grid%local_domain_start_index(Z_INDEX):current_state%local_grid%local_domain_end_index(Z_INDEX)),&
             start=[1, current_state%local_grid%start(Z_INDEX)], count=[1, current_state%local_grid%size(Z_INDEX)]))
+        !$omp target update to(current_state%global_grid%configuration%vertical%olnCoarseDustnumberbar( &
+        !$omp&    current_state%local_grid%local_domain_start_index(Z_INDEX):current_state%local_grid%local_domain_end_index(Z_INDEX)))
         call check(nf90_inq_varid(ncdf_id, "olznCoarseDustnumberbar", variable_id))
         call check(nf90_get_var(ncdf_id, variable_id, &
             current_state%global_grid%configuration%vertical%olznCoarseDustnumberbar( &
             current_state%local_grid%local_domain_start_index(Z_INDEX):current_state%local_grid%local_domain_end_index(Z_INDEX)),&
             start=[1, current_state%local_grid%start(Z_INDEX)], count=[1, current_state%local_grid%size(Z_INDEX)]))
+        !$omp target update to(current_state%global_grid%configuration%vertical%olznCoarseDustnumberbar( &
+        !$omp&    current_state%local_grid%local_domain_start_index(Z_INDEX):current_state%local_grid%local_domain_end_index(Z_INDEX)))
       end if
       bar_fields=bar_fields+2
     end if

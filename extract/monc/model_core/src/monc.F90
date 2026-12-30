@@ -65,9 +65,9 @@ contains
 
     type(model_state_type) :: state
     integer :: ierr, myrank, nb_proc, moncs_per_io_server, provided_threading, &
-               selected_threading_mode, iter, intnum, on_device
+               selected_threading_mode, iter, intnum
     logical :: i_am_monc_process
-    logical :: io_continuation, logicnum
+    logical :: io_continuation, logicnum, on_device
     real(kind=DEFAULT_PRECISION) :: reconfig_initial_time, realnum
     character(len=LONG_STRING_LENGTH) :: io_server_config_file
 
@@ -166,12 +166,12 @@ contains
 
         !$omp target map(from: on_device)
         if (omp_is_initial_device()) then
-          on_device = 0
+          on_device = .false.
         else
-          on_device = 1
+          on_device = .true.
         end if
         !$omp end target
-        print*,"on_device = ",on_device
+        print*,"GPU_accelerated = ",on_device
 
         call monc_run(state)
       end if

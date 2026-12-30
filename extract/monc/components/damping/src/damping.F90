@@ -86,7 +86,10 @@ contains
     allocate(current_state%global_grid%configuration%vertical%dmpco(current_state%local_grid%size(Z_INDEX)), &
          current_state%global_grid%configuration%vertical%dmpcoz(current_state%local_grid%size(Z_INDEX)))
     current_state%global_grid%configuration%vertical%dmpco(:)=0.
+    !$omp target enter data map(to: current_state%global_grid%configuration%vertical%dmpco)
     current_state%global_grid%configuration%vertical%dmpcoz(:)=0.
+    !$omp target enter data map(to: current_state%global_grid%configuration%vertical%dmpcoz)
+
     do k=current_state%local_grid%size(Z_INDEX),1,-1
       current_state%global_grid%configuration%vertical%kdmpmin=k
       if (current_state%global_grid%configuration%vertical%zn(k) .ge. zdmp) then
@@ -99,6 +102,8 @@ contains
       end if
       if(current_state%global_grid%configuration%vertical%zn(k).lt. zdmp) exit
     end do
+    !$omp target update to(current_state%global_grid%configuration%vertical%dmpco)
+    !$omp target update to(current_state%global_grid%configuration%vertical%dmpcoz)
 
     ! Set tendency diagnostic logicals based on availability
     ! Need to use 3d tendencies to compute the profiles, so they will be allocated

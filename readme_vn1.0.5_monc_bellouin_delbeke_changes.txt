@@ -150,4 +150,5 @@ Addition of hygroscopicity parameter for user aerosol parameters
 
 Addition of 3D diagnostic to CASIM based on 1D diagnostic already available in casim_profile_dgs.F90
 
+Correction gridmanager.f90, current_state%ns%data(:,j,i) = .....l%ng_init(:) en current_state%ng%data
 
