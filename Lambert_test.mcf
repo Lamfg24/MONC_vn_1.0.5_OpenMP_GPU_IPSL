@@ -107,7 +107,7 @@ tank_experiments_enabled=.false.
 
 time_frequency_enabled = .false.
 
-results_path = /home/delbeke/Documents/vn1.0.4_monc_bellouin_delbeke_v3
+results_path = /home/delbeke/vn1.0.5_monc_bellouin_delbeke_update_31_03_2026
 # results configuration without "/" at the end of path
 
 checkpoint_frequency=0
@@ -124,8 +124,8 @@ diagnostic_file_averaged_write_frequency = 0 #150
 
 # Control configuration
 nn_timesteps=-1
-display_synopsis_frequency=150
-#termination_time=7000
+display_synopsis_frequency=1#150
+#termination_time=50 #7000
 termination_time=2
 walltime_limit=240:00:00
 dtm=0.4

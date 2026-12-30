@@ -38,14 +38,17 @@ contains
         if (current_state%options_database_string(iter,1) .eq. "dtm") then
           read(current_state%options_database_string(iter,2),*) realnum
           current_state%dtm = realnum
+          !$omp target update to(current_state%dtm)
         end if
       end do
     !  current_state%dtm=options_get_real(current_state%options_database, "dtm")
       current_state%dtm_new=current_state%dtm
+      !$omp target update to(current_state%dtm_new)
       call create_grid(current_state, current_state%global_grid)
       call decompose_grid(current_state)
       call allocate_prognostics(current_state)
       current_state%initialised=.true.
+      !$omp target update to(current_state%initialised)
     end if
 
     ! Isolate MONC process that has the requested print_debug_data location by changing the value of the flag to be true
@@ -57,6 +60,7 @@ contains
         current_state%pdd_y .ge. current_state%local_grid%start(Y_INDEX).and. &
         current_state%pdd_y .le. current_state%local_grid%end(Y_INDEX)
     end if
+    !$omp target update to(current_state%print_debug_data)
   end subroutine initialisation_callback_simplesetup
 
   
@@ -71,138 +75,234 @@ contains
     
 #ifdef U_ACTIVE
     call allocate_prognostic(current_state%u, alloc_z, alloc_y, alloc_x, DUAL_GRID, DUAL_GRID, PRIMAL_GRID)
+     !$omp target enter data map(to: current_state%u)
     call allocate_prognostic(current_state%zu, alloc_z, alloc_y, alloc_x, DUAL_GRID, DUAL_GRID, PRIMAL_GRID)
+     !$omp target enter data map(to: current_state%zu)
     call allocate_prognostic(current_state%su, alloc_z, alloc_y, alloc_x, DUAL_GRID, DUAL_GRID, PRIMAL_GRID)
+     !$omp target enter data map(to: current_state%su)
     call allocate_prognostic(current_state%savu, alloc_z, alloc_y, alloc_x, DUAL_GRID, DUAL_GRID, PRIMAL_GRID)
+     !$omp target enter data map(to: current_state%savu)
 #endif
 #ifdef V_ACTIVE
     call allocate_prognostic(current_state%v, alloc_z, alloc_y, alloc_x, DUAL_GRID, PRIMAL_GRID, DUAL_GRID)
+    !$omp target enter data map(to: current_state%v)
     call allocate_prognostic(current_state%zv, alloc_z, alloc_y, alloc_x, DUAL_GRID, PRIMAL_GRID, DUAL_GRID)
+    !$omp target enter data map(to: current_state%zu)
     call allocate_prognostic(current_state%sv, alloc_z, alloc_y, alloc_x, DUAL_GRID, PRIMAL_GRID, DUAL_GRID)
+    !$omp target enter data map(to: current_state%sv)
     call allocate_prognostic(current_state%savv, alloc_z, alloc_y, alloc_x, DUAL_GRID, PRIMAL_GRID, DUAL_GRID)
+    !$omp target enter data map(to: current_state%savv)
 #endif
 #ifdef W_ACTIVE
     call allocate_prognostic(current_state%w, alloc_z, alloc_y, alloc_x, PRIMAL_GRID, DUAL_GRID, DUAL_GRID)    
-    call allocate_prognostic(current_state%zw, alloc_z, alloc_y, alloc_x, PRIMAL_GRID, DUAL_GRID, DUAL_GRID)        
-    call allocate_prognostic(current_state%sw, alloc_z, alloc_y, alloc_x, PRIMAL_GRID, DUAL_GRID, DUAL_GRID)        
+    !$omp target enter data map(to: current_state%w)
+    call allocate_prognostic(current_state%zw, alloc_z, alloc_y, alloc_x, PRIMAL_GRID, DUAL_GRID, DUAL_GRID)
+    !$omp target enter data map(to: current_state%zw)
+    call allocate_prognostic(current_state%sw, alloc_z, alloc_y, alloc_x, PRIMAL_GRID, DUAL_GRID, DUAL_GRID)
+    !$omp target enter data map(to: current_state%sw)
     call allocate_prognostic(current_state%savw, alloc_z, alloc_y, alloc_x, PRIMAL_GRID, DUAL_GRID, DUAL_GRID)
+    !$omp target enter data map(to: current_state%savw)
 #endif
 
     if (enable_theta) then
       call allocate_prognostic(current_state%th, alloc_z, alloc_y, alloc_x, DUAL_GRID, DUAL_GRID, DUAL_GRID)
+      !$omp target enter data map(to: current_state%th)
       call allocate_prognostic(current_state%zth, alloc_z, alloc_y, alloc_x, DUAL_GRID, DUAL_GRID, DUAL_GRID)
+      !$omp target enter data map(to: current_state%zth)
       call allocate_prognostic(current_state%sth, alloc_z, alloc_y, alloc_x, DUAL_GRID, DUAL_GRID, DUAL_GRID)
+      !$omp target enter data map(to: current_state%sth)
     end if
 
     ! q species
     call allocate_prognostic(current_state%qv, alloc_z, alloc_y, alloc_x, PRIMAL_GRID, DUAL_GRID, DUAL_GRID)
+    !$omp target enter data map(to: current_state%qv)
     call allocate_prognostic(current_state%zqv, alloc_z, alloc_y, alloc_x, DUAL_GRID, DUAL_GRID, DUAL_GRID)
+    !$omp target enter data map(to: current_state%zqv)
     call allocate_prognostic(current_state%sqv, alloc_z, alloc_y, alloc_x, DUAL_GRID, DUAL_GRID, DUAL_GRID)
+    !$omp target enter data map(to: current_state%sqv)
 
     call allocate_prognostic(current_state%ql, alloc_z, alloc_y, alloc_x, PRIMAL_GRID, DUAL_GRID, DUAL_GRID)
+    !$omp target enter data map(to: current_state%ql)
     call allocate_prognostic(current_state%zql, alloc_z, alloc_y, alloc_x, DUAL_GRID, DUAL_GRID, DUAL_GRID)
+    !$omp target enter data map(to: current_state%zql)
     call allocate_prognostic(current_state%sql, alloc_z, alloc_y, alloc_x, DUAL_GRID, DUAL_GRID, DUAL_GRID)
+    !$omp target enter data map(to: current_state%sql)
 
     call allocate_prognostic(current_state%qr, alloc_z, alloc_y, alloc_x, PRIMAL_GRID, DUAL_GRID, DUAL_GRID)
+    !$omp target enter data map(to: current_state%qr)
     call allocate_prognostic(current_state%zqr, alloc_z, alloc_y, alloc_x, DUAL_GRID, DUAL_GRID, DUAL_GRID)
+    !$omp target enter data map(to: current_state%zqr)
     call allocate_prognostic(current_state%sqr, alloc_z, alloc_y, alloc_x, DUAL_GRID, DUAL_GRID, DUAL_GRID)
+    !$omp target enter data map(to: current_state%sqr)
 
     call allocate_prognostic(current_state%qi, alloc_z, alloc_y, alloc_x, PRIMAL_GRID, DUAL_GRID, DUAL_GRID)
+    !$omp target enter data map(to: current_state%qi)
     call allocate_prognostic(current_state%zqi, alloc_z, alloc_y, alloc_x, DUAL_GRID, DUAL_GRID, DUAL_GRID)
+    !$omp target enter data map(to: current_state%zqi)
     call allocate_prognostic(current_state%sqi, alloc_z, alloc_y, alloc_x, DUAL_GRID, DUAL_GRID, DUAL_GRID)
+    !$omp target enter data map(to: current_state%sqi)
 
     call allocate_prognostic(current_state%qs, alloc_z, alloc_y, alloc_x, PRIMAL_GRID, DUAL_GRID, DUAL_GRID)
+    !$omp target enter data map(to: current_state%qs)
     call allocate_prognostic(current_state%zqs, alloc_z, alloc_y, alloc_x, DUAL_GRID, DUAL_GRID, DUAL_GRID)
+    !$omp target enter data map(to: current_state%zqs)
     call allocate_prognostic(current_state%sqs, alloc_z, alloc_y, alloc_x, DUAL_GRID, DUAL_GRID, DUAL_GRID)
+    !$omp target enter data map(to: current_state%sqs)
 
     call allocate_prognostic(current_state%qg, alloc_z, alloc_y, alloc_x, PRIMAL_GRID, DUAL_GRID, DUAL_GRID)
+    !$omp target enter data map(to: current_state%qg)
     call allocate_prognostic(current_state%zqg, alloc_z, alloc_y, alloc_x, DUAL_GRID, DUAL_GRID, DUAL_GRID)
+    !$omp target enter data map(to: current_state%zqg)
     call allocate_prognostic(current_state%sqg, alloc_z, alloc_y, alloc_x, DUAL_GRID, DUAL_GRID, DUAL_GRID)
+    !$omp target enter data map(to: current_state%sqg)
 
     call allocate_prognostic(current_state%qAitkenSolMass, alloc_z, alloc_y, alloc_x, PRIMAL_GRID, DUAL_GRID, DUAL_GRID)
+    !$omp target enter data map(to: current_state%qAitkenSolMass)
     call allocate_prognostic(current_state%zqAitkenSolMass, alloc_z, alloc_y, alloc_x, PRIMAL_GRID, DUAL_GRID, DUAL_GRID)
+    !$omp target enter data map(to: current_state%zqAitkenSolMass)
     call allocate_prognostic(current_state%sqAitkenSolMass, alloc_z, alloc_y, alloc_x, PRIMAL_GRID, DUAL_GRID, DUAL_GRID)
+    !$omp target enter data map(to: current_state%sqAitkenSolMass)
 
     call allocate_prognostic(current_state%qAccumSolMass, alloc_z, alloc_y, alloc_x, PRIMAL_GRID, DUAL_GRID, DUAL_GRID)
+    !$omp target enter data map(to: current_state%qAccumSolMass)
     call allocate_prognostic(current_state%zqAccumSolMass, alloc_z, alloc_y, alloc_x, PRIMAL_GRID, DUAL_GRID, DUAL_GRID)
+    !$omp target enter data map(to: current_state%zqAccumSolMass)
     call allocate_prognostic(current_state%sqAccumSolMass, alloc_z, alloc_y, alloc_x, PRIMAL_GRID, DUAL_GRID, DUAL_GRID)
+    !$omp target enter data map(to: current_state%sqAccumSolMass)
 
     call allocate_prognostic(current_state%qAccumInsolMass, alloc_z, alloc_y, alloc_x, PRIMAL_GRID, DUAL_GRID, DUAL_GRID)
+    !$omp target enter data map(to: current_state%qAccumInsolMass)
     call allocate_prognostic(current_state%zqAccumInsolMass, alloc_z, alloc_y, alloc_x, PRIMAL_GRID, DUAL_GRID, DUAL_GRID)
+    !$omp target enter data map(to: current_state%zqAccumInsolMass)
     call allocate_prognostic(current_state%sqAccumInsolMass, alloc_z, alloc_y, alloc_x, PRIMAL_GRID, DUAL_GRID, DUAL_GRID)
+    !$omp target enter data map(to: current_state%sqAccumInsolMass)
 
     call allocate_prognostic(current_state%qCoarseSolMass, alloc_z, alloc_y, alloc_x, PRIMAL_GRID, DUAL_GRID, DUAL_GRID)
+    !$omp target enter data map(to: current_state%qCoarseSolMass)
     call allocate_prognostic(current_state%zqCoarseSolMass, alloc_z, alloc_y, alloc_x, PRIMAL_GRID, DUAL_GRID, DUAL_GRID)
+    !$omp target enter data map(to: current_state%zqCoarseSolMass)
     call allocate_prognostic(current_state%sqCoarseSolMass, alloc_z, alloc_y, alloc_x, PRIMAL_GRID, DUAL_GRID, DUAL_GRID)
+    !$omp target enter data map(to: current_state%sqCoarseSolMass)
 
     call allocate_prognostic(current_state%qCoarseDustMass, alloc_z, alloc_y, alloc_x, PRIMAL_GRID, DUAL_GRID, DUAL_GRID)
+    !$omp target enter data map(to: current_state%qCoarseDustMass)
     call allocate_prognostic(current_state%zqCoarseDustMass, alloc_z, alloc_y, alloc_x, PRIMAL_GRID, DUAL_GRID, DUAL_GRID)
+    !$omp target enter data map(to: current_state%zqCoarseDustMass)
     call allocate_prognostic(current_state%sqCoarseDustMass, alloc_z, alloc_y, alloc_x, PRIMAL_GRID, DUAL_GRID, DUAL_GRID)
+    !$omp target enter data map(to: current_state%sqCoarseDustMass)
 
     call allocate_prognostic(current_state%nl, alloc_z, alloc_y, alloc_x, PRIMAL_GRID, DUAL_GRID, DUAL_GRID)
+    !$omp target enter data map(to: current_state%nl)
     call allocate_prognostic(current_state%znl, alloc_z, alloc_y, alloc_x, DUAL_GRID, DUAL_GRID, DUAL_GRID)
+    !$omp target enter data map(to: current_state%znl)
     call allocate_prognostic(current_state%snl, alloc_z, alloc_y, alloc_x, DUAL_GRID, DUAL_GRID, DUAL_GRID)
+    !$omp target enter data map(to: current_state%snl)
 
     call allocate_prognostic(current_state%nr, alloc_z, alloc_y, alloc_x, PRIMAL_GRID, DUAL_GRID, DUAL_GRID)
+    !$omp target enter data map(to: current_state%nr)
     call allocate_prognostic(current_state%znr, alloc_z, alloc_y, alloc_x, DUAL_GRID, DUAL_GRID, DUAL_GRID)
+    !$omp target enter data map(to: current_state%nr)
     call allocate_prognostic(current_state%snr, alloc_z, alloc_y, alloc_x, DUAL_GRID, DUAL_GRID, DUAL_GRID)
+    !$omp target enter data map(to: current_state%nr)
 
     call allocate_prognostic(current_state%ni, alloc_z, alloc_y, alloc_x, PRIMAL_GRID, DUAL_GRID, DUAL_GRID)
+    !$omp target enter data map(to: current_state%ni)
     call allocate_prognostic(current_state%zni, alloc_z, alloc_y, alloc_x, DUAL_GRID, DUAL_GRID, DUAL_GRID)
+    !$omp target enter data map(to: current_state%ni)
     call allocate_prognostic(current_state%sni, alloc_z, alloc_y, alloc_x, DUAL_GRID, DUAL_GRID, DUAL_GRID)
+    !$omp target enter data map(to: current_state%ni)
 
     call allocate_prognostic(current_state%ns, alloc_z, alloc_y, alloc_x, PRIMAL_GRID, DUAL_GRID, DUAL_GRID)
+    !$omp target enter data map(to: current_state%ns)
     call allocate_prognostic(current_state%zns, alloc_z, alloc_y, alloc_x, DUAL_GRID, DUAL_GRID, DUAL_GRID)
+    !$omp target enter data map(to: current_state%ns)
     call allocate_prognostic(current_state%sns, alloc_z, alloc_y, alloc_x, DUAL_GRID, DUAL_GRID, DUAL_GRID)
+    !$omp target enter data map(to: current_state%ns)
 
     call allocate_prognostic(current_state%ng, alloc_z, alloc_y, alloc_x, PRIMAL_GRID, DUAL_GRID, DUAL_GRID)
+    !$omp target enter data map(to: current_state%ng)
     call allocate_prognostic(current_state%zng, alloc_z, alloc_y, alloc_x, DUAL_GRID, DUAL_GRID, DUAL_GRID)
+    !$omp target enter data map(to: current_state%ng)
     call allocate_prognostic(current_state%sng, alloc_z, alloc_y, alloc_x, DUAL_GRID, DUAL_GRID, DUAL_GRID)
+    !$omp target enter data map(to: current_state%ng)
 
     call allocate_prognostic(current_state%nAitkenSolNumber, alloc_z, alloc_y, alloc_x, PRIMAL_GRID, DUAL_GRID, DUAL_GRID)
+    !$omp target enter data map(to: current_state%nAitkenSolNumber)
     call allocate_prognostic(current_state%znAitkenSolNumber, alloc_z, alloc_y, alloc_x, PRIMAL_GRID, DUAL_GRID, DUAL_GRID)
+    !$omp target enter data map(to: current_state%znAitkenSolNumber)
     call allocate_prognostic(current_state%snAitkenSolNumber, alloc_z, alloc_y, alloc_x, PRIMAL_GRID, DUAL_GRID, DUAL_GRID)
+    !$omp target enter data map(to: current_state%snAitkenSolNumber)
 
     call allocate_prognostic(current_state%nAccumSolNumber, alloc_z, alloc_y, alloc_x, PRIMAL_GRID, DUAL_GRID, DUAL_GRID)
+    !$omp target enter data map(to: current_state%nAccumSolNumber)
     call allocate_prognostic(current_state%znAccumSolNumber, alloc_z, alloc_y, alloc_x, PRIMAL_GRID, DUAL_GRID, DUAL_GRID)
+    !$omp target enter data map(to: current_state%znAccumSolNumber)
     call allocate_prognostic(current_state%snAccumSolNumber, alloc_z, alloc_y, alloc_x, PRIMAL_GRID, DUAL_GRID, DUAL_GRID)
+    !$omp target enter data map(to: current_state%snAccumSolNumber)
 
     call allocate_prognostic(current_state%nAccumInsolNumber, alloc_z, alloc_y, alloc_x, PRIMAL_GRID, DUAL_GRID, DUAL_GRID)
+    !$omp target enter data map(to: current_state%nAccumInsolNumber)
     call allocate_prognostic(current_state%znAccumInsolNumber, alloc_z, alloc_y, alloc_x, PRIMAL_GRID, DUAL_GRID, DUAL_GRID)
+    !$omp target enter data map(to: current_state%znAccumInsolNumber)
     call allocate_prognostic(current_state%snAccumInsolNumber, alloc_z, alloc_y, alloc_x, PRIMAL_GRID, DUAL_GRID, DUAL_GRID)
+    !$omp target enter data map(to: current_state%snAccumInsolNumber)
 
     call allocate_prognostic(current_state%nCoarseSolNumber, alloc_z, alloc_y, alloc_x, PRIMAL_GRID, DUAL_GRID, DUAL_GRID)
+    !$omp target enter data map(to: current_state%nCoarseSolNumber)
     call allocate_prognostic(current_state%znCoarseSolNumber, alloc_z, alloc_y, alloc_x, PRIMAL_GRID, DUAL_GRID, DUAL_GRID)
+    !$omp target enter data map(to: current_state%znCoarseSolNumber)
     call allocate_prognostic(current_state%snCoarseSolNumber, alloc_z, alloc_y, alloc_x, PRIMAL_GRID, DUAL_GRID, DUAL_GRID)
+    !$omp target enter data map(to: current_state%snCoarseSolNumber)
 
     call allocate_prognostic(current_state%nCoarseDustnumber, alloc_z, alloc_y, alloc_x, PRIMAL_GRID, DUAL_GRID, DUAL_GRID)
+    !$omp target enter data map(to: current_state%nCoarseDustnumber)
     call allocate_prognostic(current_state%znCoarseDustnumber, alloc_z, alloc_y, alloc_x, PRIMAL_GRID, DUAL_GRID, DUAL_GRID)
+    !$omp target enter data map(to: current_state%znCoarseDustnumber)
     call allocate_prognostic(current_state%snCoarseDustnumber, alloc_z, alloc_y, alloc_x, PRIMAL_GRID, DUAL_GRID, DUAL_GRID)
+    !$omp target enter data map(to: current_state%snCoarseDustnumber)
 
     call allocate_prognostic(current_state%rdAitkenSol, alloc_z, alloc_y, alloc_x, PRIMAL_GRID, DUAL_GRID, DUAL_GRID)
+    !$omp target enter data map(to: current_state%rdAitkenSol)
     call allocate_prognostic(current_state%rdAccumSol, alloc_z, alloc_y, alloc_x, PRIMAL_GRID, DUAL_GRID, DUAL_GRID)
+    !$omp target enter data map(to: current_state%rdAccumSol)
     call allocate_prognostic(current_state%rdCoarseSol, alloc_z, alloc_y, alloc_x, PRIMAL_GRID, DUAL_GRID, DUAL_GRID)
+    !$omp target enter data map(to: current_state%rdCoarseSol)
 
     call allocate_prognostic(current_state%D0_cloud, alloc_z, alloc_y, alloc_x, PRIMAL_GRID, DUAL_GRID, DUAL_GRID)
+    !$omp target enter data map(to: current_state%D0_cloud)
     call allocate_prognostic(current_state%D0_rain, alloc_z, alloc_y, alloc_x, PRIMAL_GRID, DUAL_GRID, DUAL_GRID)
+    !$omp target enter data map(to: current_state%D0_rain)
     call allocate_prognostic(current_state%D0_ice, alloc_z, alloc_y, alloc_x, PRIMAL_GRID, DUAL_GRID, DUAL_GRID)
+    !$omp target enter data map(to: current_state%D0_ice)
     call allocate_prognostic(current_state%D0_snow, alloc_z, alloc_y, alloc_x, PRIMAL_GRID, DUAL_GRID, DUAL_GRID)
+    !$omp target enter data map(to: current_state%D0_snow)
     call allocate_prognostic(current_state%D0_graupel, alloc_z, alloc_y, alloc_x, PRIMAL_GRID, DUAL_GRID, DUAL_GRID)
+    !$omp target enter data map(to: current_state%D0_graupel)
 
     call allocate_prognostic(current_state%Tk, alloc_z, alloc_y, alloc_x, PRIMAL_GRID, DUAL_GRID, DUAL_GRID)
+    !$omp target enter data map(to: current_state%Tk)
     call allocate_prognostic(current_state%RH, alloc_z, alloc_y, alloc_x, PRIMAL_GRID, DUAL_GRID, DUAL_GRID)
+    !$omp target enter data map(to: current_state%RH)
     call allocate_prognostic(current_state%RI, alloc_z, alloc_y, alloc_x, PRIMAL_GRID, DUAL_GRID, DUAL_GRID)
+    !$omp target enter data map(to: current_state%RI)
     call allocate_prognostic(current_state%qv_saturation, alloc_z, alloc_y, alloc_x, PRIMAL_GRID, DUAL_GRID, DUAL_GRID)
+    !$omp target enter data map(to: current_state%qv_saturation)
     call allocate_prognostic(current_state%qi_saturation, alloc_z, alloc_y, alloc_x, PRIMAL_GRID, DUAL_GRID, DUAL_GRID)
+    !$omp target enter data map(to: current_state%qi_saturation)
 
     call allocate_prognostic(current_state%cloud_reff, alloc_z, alloc_y, alloc_x, PRIMAL_GRID, DUAL_GRID, DUAL_GRID)
+    !$omp target enter data map(to: current_state%cloud_reff)
     call allocate_prognostic(current_state%lwrad_hr, alloc_z, alloc_y, alloc_x, PRIMAL_GRID, DUAL_GRID, DUAL_GRID)
+    !$omp target enter data map(to: current_state%lwrad_hr)
     call allocate_prognostic(current_state%swrad_hr, alloc_z, alloc_y, alloc_x, PRIMAL_GRID, DUAL_GRID, DUAL_GRID)
+    !$omp target enter data map(to: current_state%swrad_hr)
 
 
       !! Set standard q indices
       current_state%water_vapour_mixing_ratio_index=1!get_q_index(standard_q_names%VAPOUR, 'simplesetup')
+      !$omp target enter data map(to: current_state%water_vapour_mixing_ratio_index)
       current_state%liquid_water_mixing_ratio_index=2!get_q_index(standard_q_names%CLOUD_LIQUID_MASS, 'simplesetup')
+      !$omp target enter data map(to: current_state%liquid_water_mixing_ratio_index)
     !end if0
     
     if (current_state%n_tracers .gt. 0) then
@@ -219,7 +319,9 @@ contains
 
     ! Set arrays for radiative heating rates - Note: this should be protected by a switch
     call allocate_prognostic(current_state%sth_lw, alloc_z, alloc_y, alloc_x, DUAL_GRID, DUAL_GRID, DUAL_GRID)
+    !$omp target enter data map(to: current_state%sth_lw)
     call allocate_prognostic(current_state%sth_sw, alloc_z, alloc_y, alloc_x, DUAL_GRID, DUAL_GRID, DUAL_GRID) 
+    !$omp target enter data map(to: current_state%sth_sw)
 
   end subroutine allocate_prognostics
 
@@ -271,6 +373,7 @@ contains
           current_state%global_grid%configuration%vertical%origional_vertical_grid_interp_levels = &
               current_state%options_database_real(iter1,1:size_array)
         end if
+        !$omp target enter data map(to: current_state%global_grid%configuration%vertical%origional_vertical_grid_interp_levels)
       else if (current_state%options_database_string(iter1,1) .eq. "origional_vertical_grid_interp_altitudes") then
         if (isnan(current_state%options_database_real(iter1,1))) then
           allocate(current_state%global_grid%configuration%vertical%origional_vertical_grid_interp_altitudes(1))
@@ -288,30 +391,46 @@ contains
           current_state%global_grid%configuration%vertical%origional_vertical_grid_interp_altitudes = &
               current_state%options_database_real(iter1,1:size_array)
         end if
+        !$omp target enter data map(to: current_state%global_grid%configuration%vertical%origional_vertical_grid_interp_altitudes)
       end if
     end do
 
     specific_grid%bottom(Z_INDEX) = 0
+    !$omp target enter data map(to: current_state%global_grid%bottom(Z_INDEX))
     specific_grid%bottom(Y_INDEX) = 0
+    !$omp target enter data map(to: current_state%global_grid%bottom(Y_INDEX))
     specific_grid%bottom(X_INDEX) = 0
+    !$omp target enter data map(to: current_state%global_grid%bottom(X_INDEX))
 
     specific_grid%top(Z_INDEX) = zztop
+    !$omp target enter data map(to: current_state%global_grid%top(Z_INDEX))
     specific_grid%top(Y_INDEX) = dyy * y_size
+    !$omp target enter data map(to: current_state%global_grid%top(Y_INDEX))
     specific_grid%top(X_INDEX) = dxx * x_size
+    !$omp target enter data map(to: current_state%global_grid%top(X_INDEX))
 
     !specific_grid%resolution(Z_INDEX) = zztop / z_size
     specific_grid%resolution(Y_INDEX) = dyy
+    !$omp target enter data map(to: current_state%global_grid%resolution(Y_INDEX))
     specific_grid%resolution(X_INDEX) = dxx
+    !$omp target enter data map(to: current_state%global_grid%resolution(X_INDEX))
 
     specific_grid%size(Z_INDEX) = z_size
+    !$omp target enter data map(to: current_state%global_grid%size(Z_INDEX))
     specific_grid%size(Y_INDEX) = y_size
+    !$omp target enter data map(to: current_state%global_grid%size(Y_INDEX))
     specific_grid%size(X_INDEX) = x_size
+    !$omp target enter data map(to: current_state%global_grid%size(X_INDEX))
 
     specific_grid%active(Z_INDEX) = .true.
+    !$omp target enter data map(to: current_state%global_grid%active(Z_INDEX))
     specific_grid%active(Y_INDEX) = .true.
+    !$omp target enter data map(to: current_state%global_grid%active(Y_INDEX))
     specific_grid%active(X_INDEX) = .true.
+    !$omp target enter data map(to: current_state%global_grid%active(X_INDEX))
 
     specific_grid%dimensions = 3
+    !$omp target enter data map(to: current_state%global_grid%dimensions)
   end subroutine create_grid
 
   subroutine read_configuration(current_state)
@@ -325,48 +444,63 @@ contains
       if (current_state%options_database_string(iter,1) .eq. "rhobous") then
         read(current_state%options_database_string(iter,2),*) realnum
         current_state%rhobous = realnum
+        !$omp target update to(current_state%rhobous)
       else if (current_state%options_database_string(iter,1) .eq. "thref0") then
         read(current_state%options_database_string(iter,2),*) realnum
         current_state%thref0 = realnum
+        !$omp target update to(current_state%thref0)
       else if (current_state%options_database_string(iter,1) .eq. "number_q_fields") then
         read(current_state%options_database_string(iter,2),*) intnum
         current_state%number_q_fields = intnum
+        !$omp target update to(current_state%number_q_fields)
       else if (current_state%options_database_string(iter,1) .eq. "surface_pressure") then
         read(current_state%options_database_string(iter,2),*) realnum
         current_state%surface_pressure = realnum
+        !$omp target update to(current_state%surface_pressure)
       else if (current_state%options_database_string(iter,1) .eq. "surface_reference_pressure") then
         read(current_state%options_database_string(iter,2),*) realnum
         current_state%surface_reference_pressure = realnum
+        !$omp target update to(current_state%surface_reference_pressure)
       else if (current_state%options_database_string(iter,1) .eq. "use_anelastic_equations") then
         read(current_state%options_database_string(iter,2),*) logicnum
         current_state%use_anelastic_equations = logicnum
+        !$omp target update to(current_state%use_anelastic_equations)
       else if (current_state%options_database_string(iter,1) .eq. "origional_vertical_grid_setup") then
         read(current_state%options_database_string(iter,2),*) logicnum
         current_state%origional_vertical_grid_setup = logicnum
+        !$omp target update to(current_state%origional_vertical_grid_setup)
       else if (current_state%options_database_string(iter,1) .eq. "new_vertical_grid_setup") then
         read(current_state%options_database_string(iter,2),*) logicnum
         current_state%new_vertical_grid_setup = logicnum
+        !$omp target update to(current_state%new_vertical_grid_setup)
       else if (current_state%options_database_string(iter,1) .eq. "special_vertical_grid_setup") then
         read(current_state%options_database_string(iter,2),*) logicnum
         current_state%special_vertical_grid_setup = logicnum
+        !$omp target update to(current_state%special_vertical_grid_setup)
       else if (current_state%options_database_string(iter,1) .eq. "passive_q") then
         read(current_state%options_database_string(iter,2),*) logicnum
         current_state%passive_q = logicnum
+        !$omp target update to(current_state%passive_q)
       else if (current_state%options_database_string(iter,1) .eq. "passive_th") then
         read(current_state%options_database_string(iter,2),*) logicnum
         current_state%passive_th = logicnum
+        !$omp target update to(current_state%passive_th)
       else if (current_state%options_database_string(iter,1) .eq. "rmlmax") then
         read(current_state%options_database_string(iter,2),*) realnum
         current_state%rmlmax = realnum
+        !$omp target update to(current_state%rmlmax)
       else if (current_state%options_database_string(iter,1) .eq. "calculate_th_and_q_init") then
         read(current_state%options_database_string(iter,2),*) logicnum
         current_state%calculate_th_and_q_init = logicnum
+        !$omp target update to(current_state%calculate_th_and_q_init)
       else if (current_state%options_database_string(iter,1) .eq. "use_viscosity_and_diffusion") then
         read(current_state%options_database_string(iter,2),*) logicnum
         current_state%use_viscosity_and_diffusion = logicnum
+        !$omp target update to(current_state%use_viscosity_and_diffusion)
       else if (current_state%options_database_string(iter,1) .eq. "backscatter") then
         read(current_state%options_database_string(iter,2),*) logicnum
         current_state%backscatter = logicnum
+        !$omp target update to(current_state%backscatter)
       else if (current_state%options_database_string(iter,1) .eq. "x_size") then
         read(current_state%options_database_string(iter,2),*) intnum
         x_size = intnum
@@ -377,6 +511,7 @@ contains
         read(current_state%options_database_string(iter,2),*) intnum
         z_size = intnum
         current_state%global_grid%configuration%vertical%z_size = z_size
+        !$omp target update to(current_state%global_grid%configuration%vertical%z_size)
       else if (current_state%options_database_string(iter,1) .eq. "dxx") then
         read(current_state%options_database_string(iter,2),*) realnum
         dxx = realnum
@@ -392,16 +527,21 @@ contains
       else if (current_state%options_database_string(iter,1) .eq. "galilean_transformation") then
         read(current_state%options_database_string(iter,2),*) logicnum
         current_state%galilean_transformation = logicnum
+        !$omp target update to(current_state%galilean_transformation)
       else if (current_state%options_database_string(iter,1) .eq. "print_debug_data") then
         read(current_state%options_database_string(iter,2),*) logicnum
         current_state%print_debug_data = logicnum
+        !$omp target update to(current_state%print_debug_data)
      end if
     end do
 
     if (current_state%rmlmax<=0.0)current_state%rmlmax=0.23 * max(dxx, dyy)
 
     if (.not. enable_theta) current_state%passive_th=.true.
-    if ( current_state%number_q_fields == 0) current_state%passive_q=.true.
+    if ( current_state%number_q_fields == 0) then
+      current_state%passive_q=.true.
+      !$omp target update to(current_state%passive_q)
+    end if
 
 
     if (current_state%galilean_transformation)then
@@ -409,9 +549,11 @@ contains
         if (current_state%options_database_string(iter,1) .eq. "fix_ugal") then
           read(current_state%options_database_string(iter,2),*) logicnum
           current_state%fix_ugal = logicnum
+          !$omp target update to(current_state%fix_ugal)
         else if (current_state%options_database_string(iter,1) .eq. "fix_vgal") then
           read(current_state%options_database_string(iter,2),*) logicnum
           current_state%fix_vgal = logicnum
+          !$omp target update to(current_state%fix_vgal)
         end if
       end do
 
@@ -420,9 +562,11 @@ contains
           if (current_state%options_database_string(iter,1) .eq. "ugal") then
             read(current_state%options_database_string(iter,2),*) realnum
             current_state%ugal = realnum
+            !$omp target update to(current_state%ugal)
           else if (current_state%options_database_string(iter,1) .eq. "vgal") then
             read(current_state%options_database_string(iter,2),*) realnum
             current_state%vgal = realnum
+            !$omp target update to(current_state%vgal)
           end if
         end if
       end do
@@ -435,21 +579,36 @@ contains
         if (current_state%options_database_string(iter,1) .eq. "pdd_z") then
           read(current_state%options_database_string(iter,2),*) intnum
           current_state%pdd_z = intnum
-          if (current_state%pdd_z .lt. 0) current_state%pdd_z = z_size/2
+          !$omp target update to(current_state%pdd_z)
+          if (current_state%pdd_z .lt. 0) then
+            current_state%pdd_z = z_size/2
+            !$omp target update to(current_state%pdd_z)
+          end if
         else if (current_state%options_database_string(iter,1) .eq. "pdd_y") then
           read(current_state%options_database_string(iter,2),*) intnum
           current_state%pdd_y = intnum
-          if (current_state%pdd_y .lt. 0) current_state%pdd_y = y_size/2
+          !$omp target update to(current_state%pdd_y)
+          if (current_state%pdd_y .lt. 0) then
+            current_state%pdd_y = y_size/2
+            !$omp target update to(current_state%pdd_y)
+          end if
         else if (current_state%options_database_string(iter,1) .eq. "pdd_x") then
           read(current_state%options_database_string(iter,2),*) intnum
           current_state%pdd_x = intnum
-          if (current_state%pdd_x .lt. 0) current_state%pdd_x = x_size/2
+          !$omp target update to(current_state%pdd_x)
+          if (current_state%pdd_x .lt. 0) then
+            current_state%pdd_x = x_size/2
+            !$omp target update to(current_state%pdd_x)
+          end if
         end if
       end do
 
       current_state%column_global_x = current_state%pdd_x
+      !$omp target update to(current_state%column_global_x)
       current_state%column_global_y = current_state%pdd_y
+      !$omp target update to(current_state%column_global_y)
       current_state%halo_column = .false.
+      !$omp target update to(current_state%halo_column)
     end if
 
     !! a voir pour le restart

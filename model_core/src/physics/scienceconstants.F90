@@ -18,6 +18,28 @@ module science_constants_mod
   public smallp, von_karman_constant, z0, z0th, alphah, betam, betah, gammam, gammah, pi, cp, &
        rlvap, rlvap_over_cp, r, r_over_cp, G, convective_limit, ratio_mol_wts, rlargep, initialise_science_constants, &
        seconds_in_a_day, qlcrit, mprog_min
+
+  !$omp declare target(smallp)
+  !$omp declare target(von_karman_constant)
+  !$omp declare target(z0)
+  !$omp declare target(z0th)
+  !$omp declare target(alphah)
+  !$omp declare target(betam)
+  !$omp declare target(betah)
+  !$omp declare target(gammam)
+  !$omp declare target(pi)
+  !$omp declare target(cp)
+  !$omp declare target(rlvap)
+  !$omp declare target(rlvap_over_cp)
+  !$omp declare target(r)
+  !$omp declare target(r_over_cp)
+  !$omp declare target(G)
+  !$omp declare target(convective_limit)
+  !$omp declare target(ratio_mol_wts)
+  !$omp declare target(rlargep)
+  !$omp declare target(seconds_in_a_day)
+  !$omp declare target(qlcrit)
+  !$omp declare target(mprog_min)
   
 contains
 
@@ -83,6 +105,7 @@ contains
         qlcrit = realnum
       end if
     end do
+
     !von_karman_constant=options_get_real(current_state%options_database, "von_karman_constant")
     !=options_get_real(current_state%options_database, "z0")
     !z0th=options_get_real(current_state%options_database, "z0th")
@@ -108,5 +131,28 @@ contains
     !      these should be combined so that mprog_min is used (consistent with
     !      the UM and makes more sense)
     mprog_min=1.e-8
+
+    !$omp target update to(smallp)
+    !$omp target update to(von_karman_constant)
+    !$omp target update to(z0)
+    !$omp target update to(z0th)
+    !$omp target update to(alphah)
+    !$omp target update to(betam)
+    !$omp target update to(betah)
+    !$omp target update to(gammam)
+    !$omp target update to(pi)
+    !$omp target update to(cp)
+    !$omp target update to(rlvap)
+    !$omp target update to(rlvap_over_cp)
+    !$omp target update to(r)
+    !$omp target update to(r_over_cp)
+    !$omp target update to(G)
+    !$omp target update to(convective_limit)
+    !$omp target update to(ratio_mol_wts)
+    !$omp target update to(rlargep)
+    !$omp target update to(seconds_in_a_day)
+    !$omp target update to(qlcrit)
+    !$omp target update to(mprog_min)
+
   end subroutine initialise_science_constants  
 end module science_constants_mod

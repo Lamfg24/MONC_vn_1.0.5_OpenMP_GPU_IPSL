@@ -11,6 +11,7 @@
 
 !> Main core entry point to the rest of the model, this is called by the program main
 module monc_mod
+  use omp_lib
   use, intrinsic :: ieee_arithmetic
   use io_server_mod
   use datadefn_mod, only : LONG_STRING_LENGTH, STRING_LENGTH
@@ -27,7 +28,7 @@ module monc_mod
        options_get_string, options_get_logical, options_add, options_remove_key
   use configuration_file_parser_mod, only : parse_configuration_file
   use configuration_checkpoint_netcdf_parser_mod, only : parse_configuration_checkpoint_netcdf
-  use science_constants_mod, only : initialise_science_constants
+  use science_constants_mod, only : initialise_science_constants, mprog_min
   use mpi, only : MPI_COMM_WORLD, MPI_THREAD_MULTIPLE, MPI_THREAD_SERIALIZED, MPI_THREAD_SINGLE, MPI_THREAD_FUNNELED, mpi_wtime
   use datadefn_mod, only : DEFAULT_PRECISION, init_data_defn
   use netcdf, only : nf90_nowrite, nf90_open, nf90_inq_varid, nf90_get_var, nf90_close, nf90_noerr, nf90_strerror
@@ -69,7 +70,7 @@ contains
 
     type(model_state_type) :: state
     integer :: ierr, myrank, nb_proc, moncs_per_io_server, provided_threading, &
-               selected_threading_mode, iter, intnum
+               selected_threading_mode, iter, intnum, on_device
     logical :: i_am_monc_process
     logical :: io_continuation, logicnum
     real(kind=DEFAULT_PRECISION) :: reconfig_initial_time, realnum
@@ -167,6 +168,16 @@ contains
         call io_server_run(state, state%parallel%io_communicator, &
                            provided_threading, nb_proc, io_continuation, reconfig_initial_time, io_server_config_file, myrank)
       else
+
+        !$omp target map(from: on_device)
+        if (omp_is_initial_device()) then
+          on_device = 0
+        else
+          on_device = 1
+        end if
+        !$omp end target
+        print*,"on_device = ",on_device
+
         call monc_run(state)
       end if
     !else
@@ -338,6 +349,8 @@ contains
     integer :: ierr, total_size, iter
     double precision :: end_time, timestepping_time, modeldump_time
     logical :: enable_run = .false.
+    !integer ::  test_state_value_int
+    !real(kind=DEFAULT_PRECISION) :: test_constant
 
     state%model_start_wtime=mpi_wtime()
     call mpi_comm_rank(state%parallel%monc_communicator, state%parallel%my_rank, ierr)
@@ -369,7 +382,16 @@ contains
       end if
     end do
 
+    !print *, "CPU mprog_min = ",mprog_min
+    !!$omp target map(from: test_state_value_int, test_constant)
+    !    test_state_value_int = state%diagnostic_file_0d_write_frequency
+    !    test_constant = mprog_min
+    !!$omp end target
+
+    !print*,"test_state_value_int = ",test_state_value_int
+    !print*,"test_constant = ",test_constant
     !print*,"enable_run = ",enable_run
+
     if (enable_run .eqv. .true.) then
       call perform_model_steps(state, timestepping_time, modeldump_time)
     end if
@@ -397,6 +419,7 @@ contains
     !type(component_descriptor_type_v1_array), intent(inout) :: component_descriptions
 
     integer :: logging_mod_level
+    integer ::  test_state_value_int
     double precision :: start_time, end_time, start_iteration_time
 
     timestepping_time=0.0_DEFAULT_PRECISION
@@ -404,9 +427,21 @@ contains
 
     call init_timestepper(state)
 
+    !$omp target enter data map(to: state)
+    ! Attention seuls les scalaires et tableaux fixes sont copiés à ce stade
+    ! Mettre à jour les scalaires et tableaux fixes dans execute_initialisation_callbacks
+    ! Copier sur le GPU les allocatables depuis execute_initialisation_callbacks
+
     logging_mod_level = log_get_logging_level()
     call execute_initialisation_callbacks(state)
     state%continue_timestep=.true.
+
+    !!$omp target map(from: test_state_value_int)
+    !    test_state_value_int = state%diagnostic_file_3d_write_frequency + 1
+    !!$omp end target
+
+    !print*,"test_state_value_int = ",test_state_value_int
+
     start_time=mpi_wtime()
     do while (state%continue_timestep)
        if (state%update_dtm) state%dtm=state%dtm_new

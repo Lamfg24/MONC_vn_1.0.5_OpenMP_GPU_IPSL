@@ -454,6 +454,10 @@ contains
        local_grid%local_domain_start_index(i) = local_grid%halo_size(i) + 1
        local_grid%local_domain_end_index(i) = local_grid%halo_size(i) + local_grid%size(i)
     end do
+
+    !$omp target update to(local_grid%local_domain_start_index)
+    !$omp target update to(local_grid%local_domain_end_index)
+
     call log_master_log(LOG_DEBUG,"start_index(1)= "//&
          trim(conv_to_string(local_grid%local_domain_start_index(1)))//" end_index(1)="//&
          trim(conv_to_string(local_grid%local_domain_end_index(1)))//" start_index(2)="//&
