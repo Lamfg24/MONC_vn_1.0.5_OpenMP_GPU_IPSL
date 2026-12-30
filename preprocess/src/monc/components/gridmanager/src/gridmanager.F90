@@ -4060,6 +4060,12 @@ contains
       vertical_grid%dthref(k)=vertical_grid%thref(k+1)-vertical_grid%thref(k)
     end do
     vertical_grid%dthref(kkp)=0.0_DEFAULT_PRECISION
+
+    !$omp target enter data map(to: current_state%global_grid%configuration%vertical%prefn)
+    !$omp target enter data map(to: current_state%global_grid%configuration%vertical%pdiff)
+    !$omp target enter data map(to: current_state%global_grid%configuration%vertical%rho)
+    !$omp target enter data map(to: current_state%global_grid%configuration%vertical%rhon)
+    !$omp target enter data map(to: current_state%global_grid%configuration%vertical%dthref)
   end subroutine set_up_vertical_reference_properties  
 
   !> Sets up and smooths the vertical grid. This is based upon the grid configuration already read in
@@ -4393,8 +4399,12 @@ contains
       current_state%global_grid%configuration%vertical%rho=current_state%rhobous
       current_state%global_grid%configuration%vertical%rhon=current_state%rhobous
       current_state%global_grid%configuration%vertical%pdiff=0.0_DEFAULT_PRECISION
+      !$omp target update to(current_state%global_grid%configuration%vertical%rho)
+      !$omp target update to(current_state%global_grid%configuration%vertical%rhon)
+      !$omp target update to(current_state%global_grid%configuration%vertical%prefn)
     end if
     current_state%global_grid%configuration%vertical%pdiff=0.0_DEFAULT_PRECISION
+    !$omp target update to(current_state%global_grid%configuration%vertical%pdiff)
   end subroutine set_anelastic_pressure  
 
   !> Computes the anelastic pressure only - if we are using Boussinesq approximation
@@ -4441,6 +4451,7 @@ contains
         ptop=ptop**(1.0_DEFAULT_PRECISION/r_over_cp)
       end if
     end do
+    !$omp target update to(current_state%global_grid%configuration%vertical%prefn)
   end subroutine compute_anelastic_pressure_profile_only  
 
   !> Computes the anelastic pressure and density - if we are using Anelastic approximation
@@ -4523,6 +4534,11 @@ contains
     current_state%global_grid%configuration%vertical%rho(current_state%local_grid%size(Z_INDEX))=&
     current_state%global_grid%configuration%vertical%rhon(current_state%local_grid%size(Z_INDEX))**2/&
     current_state%global_grid%configuration%vertical%rhon(current_state%local_grid%size(Z_INDEX)-1)
+
+    !$omp target update to(current_state%global_grid%configuration%vertical%prefn)
+    !$omp target update to(current_state%global_grid%configuration%vertical%thref)
+    !$omp target update to(current_state%global_grid%configuration%vertical%rho)
+    !$omp target update to(current_state%global_grid%configuration%vertical%rhon)
 
   end subroutine compute_anelastic_pressure_profile_and_density
 
