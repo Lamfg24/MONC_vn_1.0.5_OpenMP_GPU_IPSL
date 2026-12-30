@@ -2655,7 +2655,7 @@ contains
                  current_state%global_grid%configuration%vertical%thref(:)
           end do
         end do
-        !$omp target update to( current_state%th%data(:,j,i))
+        !$omp target update to(current_state%th%data)
       else
         call check(nf90_inq_varid(ncdf_id, "th", variable_id))
         call check(nf90_get_var(ncdf_id, variable_id, current_state%th%data( &
@@ -2698,6 +2698,7 @@ contains
            current_state%u%data(:,j,i) = current_state%global_grid%configuration%vertical%u_init(:)
           end do
         end do
+        !$omp target update to(current_state%u%data)
       else
         call check(nf90_inq_varid(ncdf_id, "u", variable_id))
         call check(nf90_get_var(ncdf_id, variable_id, current_state%u%data( &
@@ -2708,6 +2709,10 @@ contains
             current_state%local_grid%start(X_INDEX)], &
             count=[1, current_state%local_grid%size(Z_INDEX), current_state%local_grid%size(Y_INDEX), &
             current_state%local_grid%size(X_INDEX)]))
+        !$omp target update to( current_state%u%data( &
+        !$omp&    current_state%local_grid%local_domain_start_index(Z_INDEX):current_state%local_grid%local_domain_end_index(Z_INDEX), &
+        !$omp&    current_state%local_grid%local_domain_start_index(Y_INDEX):current_state%local_grid%local_domain_end_index(Y_INDEX), &
+        !$omp&    current_state%local_grid%local_domain_start_index(X_INDEX):current_state%local_grid%local_domain_end_index(X_INDEX)))
         call check(nf90_inq_varid(ncdf_id, "zu", variable_id))
         call check(nf90_get_var(ncdf_id, variable_id, current_state%zu%data( &
             current_state%local_grid%local_domain_start_index(Z_INDEX):current_state%local_grid%local_domain_end_index(Z_INDEX), &
@@ -2717,6 +2722,10 @@ contains
             current_state%local_grid%start(X_INDEX)], &
             count=[1, current_state%local_grid%size(Z_INDEX), current_state%local_grid%size(Y_INDEX), &
             current_state%local_grid%size(X_INDEX)]))
+        !$omp target update to( current_state%zu%data( &
+        !$omp&    current_state%local_grid%local_domain_start_index(Z_INDEX):current_state%local_grid%local_domain_end_index(Z_INDEX), &
+        !$omp&    current_state%local_grid%local_domain_start_index(Y_INDEX):current_state%local_grid%local_domain_end_index(Y_INDEX), &
+        !$omp&    current_state%local_grid%local_domain_start_index(X_INDEX):current_state%local_grid%local_domain_end_index(X_INDEX)))
       end if
     end if
 
@@ -2732,6 +2741,7 @@ contains
             current_state%v%data(:,j,i) = current_state%global_grid%configuration%vertical%v_init(:)
           end do
         end do
+        !$omp target update to(current_state%v%data)
       else
         call check(nf90_inq_varid(ncdf_id, "v", variable_id))
         call check(nf90_get_var(ncdf_id, variable_id, current_state%v%data( &
@@ -2742,6 +2752,10 @@ contains
             current_state%local_grid%start(X_INDEX)], &
             count=[1, current_state%local_grid%size(Z_INDEX), current_state%local_grid%size(Y_INDEX), &
             current_state%local_grid%size(X_INDEX)]))
+        !$omp target update to( current_state%v%data( &
+        !$omp&    current_state%local_grid%local_domain_start_index(Z_INDEX):current_state%local_grid%local_domain_end_index(Z_INDEX), &
+        !$omp&    current_state%local_grid%local_domain_start_index(Y_INDEX):current_state%local_grid%local_domain_end_index(Y_INDEX), &
+        !$omp&    current_state%local_grid%local_domain_start_index(X_INDEX):current_state%local_grid%local_domain_end_index(X_INDEX)))
         call check(nf90_inq_varid(ncdf_id, "zv", variable_id))
         call check(nf90_get_var(ncdf_id, variable_id, current_state%zv%data( &
             current_state%local_grid%local_domain_start_index(Z_INDEX):current_state%local_grid%local_domain_end_index(Z_INDEX), &
@@ -2751,6 +2765,10 @@ contains
             current_state%local_grid%start(X_INDEX)], &
             count=[1, current_state%local_grid%size(Z_INDEX), current_state%local_grid%size(Y_INDEX), &
             current_state%local_grid%size(X_INDEX)]))
+        !$omp target update to( current_state%zv%data( &
+        !$omp&    current_state%local_grid%local_domain_start_index(Z_INDEX):current_state%local_grid%local_domain_end_index(Z_INDEX), &
+        !$omp&    current_state%local_grid%local_domain_start_index(Y_INDEX):current_state%local_grid%local_domain_end_index(Y_INDEX), &
+        !$omp&    current_state%local_grid%local_domain_start_index(X_INDEX):current_state%local_grid%local_domain_end_index(X_INDEX)))
       end if
     end if
 
@@ -2766,6 +2784,7 @@ contains
             current_state%w%data(:,j,i) = current_state%global_grid%configuration%vertical%w_init(:)
           end do
         end do
+        !$omp target update to(current_state%w%data)
       else
         call check(nf90_inq_varid(ncdf_id, "w", variable_id))
         call check(nf90_get_var(ncdf_id, variable_id, current_state%w%data( &
@@ -2776,6 +2795,10 @@ contains
             current_state%local_grid%start(X_INDEX)], &
             count=[1, current_state%local_grid%size(Z_INDEX), current_state%local_grid%size(Y_INDEX), &
             current_state%local_grid%size(X_INDEX)]))
+        !$omp target update to( current_state%w%data( &
+        !$omp&    current_state%local_grid%local_domain_start_index(Z_INDEX):current_state%local_grid%local_domain_end_index(Z_INDEX), &
+        !$omp&    current_state%local_grid%local_domain_start_index(Y_INDEX):current_state%local_grid%local_domain_end_index(Y_INDEX), &
+        !$omp&    current_state%local_grid%local_domain_start_index(X_INDEX):current_state%local_grid%local_domain_end_index(X_INDEX)))
         call check(nf90_inq_varid(ncdf_id, "zw", variable_id))
         call check(nf90_get_var(ncdf_id, variable_id, current_state%zw%data( &
             current_state%local_grid%local_domain_start_index(Z_INDEX):current_state%local_grid%local_domain_end_index(Z_INDEX), &
@@ -2785,6 +2808,10 @@ contains
             current_state%local_grid%start(X_INDEX)], &
             count=[1, current_state%local_grid%size(Z_INDEX), current_state%local_grid%size(Y_INDEX), &
             current_state%local_grid%size(X_INDEX)]))
+        !$omp target update to( current_state%zw%data( &
+        !$omp&    current_state%local_grid%local_domain_start_index(Z_INDEX):current_state%local_grid%local_domain_end_index(Z_INDEX), &
+        !$omp&    current_state%local_grid%local_domain_start_index(Y_INDEX):current_state%local_grid%local_domain_end_index(Y_INDEX), &
+        !$omp&    current_state%local_grid%local_domain_start_index(X_INDEX):current_state%local_grid%local_domain_end_index(X_INDEX)))
       end if
     end if
 
@@ -2800,6 +2827,7 @@ contains
             current_state%qv%data(:,j,i) = current_state%global_grid%configuration%vertical%qv_init(:)
           end do
         end do
+        !$omp target update to(current_state%qv%data)
       else
         call check(nf90_inq_varid(ncdf_id, "qv", variable_id))
         call check(nf90_get_var(ncdf_id, variable_id, current_state%qv%data( &
@@ -2810,6 +2838,10 @@ contains
             current_state%local_grid%start(X_INDEX)], &
             count=[1, current_state%local_grid%size(Z_INDEX), current_state%local_grid%size(Y_INDEX), &
             current_state%local_grid%size(X_INDEX)]))
+        !$omp target update to( current_state%qv%data( &
+        !$omp&    current_state%local_grid%local_domain_start_index(Z_INDEX):current_state%local_grid%local_domain_end_index(Z_INDEX), &
+        !$omp&    current_state%local_grid%local_domain_start_index(Y_INDEX):current_state%local_grid%local_domain_end_index(Y_INDEX), &
+        !$omp&    current_state%local_grid%local_domain_start_index(X_INDEX):current_state%local_grid%local_domain_end_index(X_INDEX)))
         call check(nf90_inq_varid(ncdf_id, "zqv", variable_id))
         call check(nf90_get_var(ncdf_id, variable_id, current_state%zqv%data( &
             current_state%local_grid%local_domain_start_index(Z_INDEX):current_state%local_grid%local_domain_end_index(Z_INDEX), &
@@ -2819,6 +2851,10 @@ contains
             current_state%local_grid%start(X_INDEX)], &
             count=[1, current_state%local_grid%size(Z_INDEX), current_state%local_grid%size(Y_INDEX), &
             current_state%local_grid%size(X_INDEX)]))
+        !$omp target update to( current_state%zqv%data( &
+        !$omp&    current_state%local_grid%local_domain_start_index(Z_INDEX):current_state%local_grid%local_domain_end_index(Z_INDEX), &
+        !$omp&    current_state%local_grid%local_domain_start_index(Y_INDEX):current_state%local_grid%local_domain_end_index(Y_INDEX), &
+        !$omp&    current_state%local_grid%local_domain_start_index(X_INDEX):current_state%local_grid%local_domain_end_index(X_INDEX)))
       end if
 
       call check_top(zztop, z_init_pl_q(size(z_init_pl_q)), 'z_init_pl_q')
@@ -2832,6 +2868,7 @@ contains
             current_state%ql%data(:,j,i) = current_state%global_grid%configuration%vertical%ql_init(:)
           end do
         end do
+        !$omp target update to(current_state%ql%data)
       else
         call check(nf90_inq_varid(ncdf_id, "ql", variable_id))
         call check(nf90_get_var(ncdf_id, variable_id, current_state%ql%data( &
@@ -2842,6 +2879,10 @@ contains
             current_state%local_grid%start(X_INDEX)], &
             count=[1, current_state%local_grid%size(Z_INDEX), current_state%local_grid%size(Y_INDEX), &
             current_state%local_grid%size(X_INDEX)]))
+        !$omp target update to( current_state%ql%data( &
+        !$omp&    current_state%local_grid%local_domain_start_index(Z_INDEX):current_state%local_grid%local_domain_end_index(Z_INDEX), &
+        !$omp&    current_state%local_grid%local_domain_start_index(Y_INDEX):current_state%local_grid%local_domain_end_index(Y_INDEX), &
+        !$omp&    current_state%local_grid%local_domain_start_index(X_INDEX):current_state%local_grid%local_domain_end_index(X_INDEX)))
         call check(nf90_inq_varid(ncdf_id, "zql", variable_id))
         call check(nf90_get_var(ncdf_id, variable_id, current_state%zql%data( &
             current_state%local_grid%local_domain_start_index(Z_INDEX):current_state%local_grid%local_domain_end_index(Z_INDEX), &
@@ -2851,6 +2892,10 @@ contains
             current_state%local_grid%start(X_INDEX)], &
             count=[1, current_state%local_grid%size(Z_INDEX), current_state%local_grid%size(Y_INDEX), &
             current_state%local_grid%size(X_INDEX)]))
+        !$omp target update to( current_state%zql%data( &
+        !$omp&    current_state%local_grid%local_domain_start_index(Z_INDEX):current_state%local_grid%local_domain_end_index(Z_INDEX), &
+        !$omp&    current_state%local_grid%local_domain_start_index(Y_INDEX):current_state%local_grid%local_domain_end_index(Y_INDEX), &
+        !$omp&    current_state%local_grid%local_domain_start_index(X_INDEX):current_state%local_grid%local_domain_end_index(X_INDEX)))
       end if
 
       call check_top(zztop, z_init_pl_q(size(z_init_pl_q)), 'z_init_pl_q')
@@ -2864,6 +2909,7 @@ contains
             current_state%qr%data(:,j,i) = current_state%global_grid%configuration%vertical%qr_init(:)
           end do
         end do
+        !$omp target update to(current_state%qr%data)
       else
         call check(nf90_inq_varid(ncdf_id, "qr", variable_id))
         call check(nf90_get_var(ncdf_id, variable_id, current_state%qr%data( &
@@ -2874,6 +2920,10 @@ contains
             current_state%local_grid%start(X_INDEX)], &
             count=[1, current_state%local_grid%size(Z_INDEX), current_state%local_grid%size(Y_INDEX), &
             current_state%local_grid%size(X_INDEX)]))
+        !$omp target update to( current_state%qr%data( &
+        !$omp&    current_state%local_grid%local_domain_start_index(Z_INDEX):current_state%local_grid%local_domain_end_index(Z_INDEX), &
+        !$omp&    current_state%local_grid%local_domain_start_index(Y_INDEX):current_state%local_grid%local_domain_end_index(Y_INDEX), &
+        !$omp&    current_state%local_grid%local_domain_start_index(X_INDEX):current_state%local_grid%local_domain_end_index(X_INDEX)))
         call check(nf90_inq_varid(ncdf_id, "zqr", variable_id))
         call check(nf90_get_var(ncdf_id, variable_id, current_state%zqr%data( &
             current_state%local_grid%local_domain_start_index(Z_INDEX):current_state%local_grid%local_domain_end_index(Z_INDEX), &
@@ -2883,6 +2933,10 @@ contains
             current_state%local_grid%start(X_INDEX)], &
             count=[1, current_state%local_grid%size(Z_INDEX), current_state%local_grid%size(Y_INDEX), &
             current_state%local_grid%size(X_INDEX)]))
+        !$omp target update to( current_state%zqr%data( &
+        !$omp&    current_state%local_grid%local_domain_start_index(Z_INDEX):current_state%local_grid%local_domain_end_index(Z_INDEX), &
+        !$omp&    current_state%local_grid%local_domain_start_index(Y_INDEX):current_state%local_grid%local_domain_end_index(Y_INDEX), &
+        !$omp&    current_state%local_grid%local_domain_start_index(X_INDEX):current_state%local_grid%local_domain_end_index(X_INDEX)))
       end if
 
        call check_top(zztop, z_init_pl_q(size(z_init_pl_q)), 'z_init_pl_q')
@@ -2896,6 +2950,7 @@ contains
              current_state%qi%data(:,j,i) = current_state%global_grid%configuration%vertical%qi_init(:)
            end do
          end do
+         !$omp target update to(current_state%qi%data)
        else
         call check(nf90_inq_varid(ncdf_id, "qi", variable_id))
         call check(nf90_get_var(ncdf_id, variable_id, current_state%qi%data( &
@@ -2906,6 +2961,10 @@ contains
             current_state%local_grid%start(X_INDEX)], &
             count=[1, current_state%local_grid%size(Z_INDEX), current_state%local_grid%size(Y_INDEX), &
             current_state%local_grid%size(X_INDEX)]))
+        !$omp target update to( current_state%qi%data( &
+        !$omp&    current_state%local_grid%local_domain_start_index(Z_INDEX):current_state%local_grid%local_domain_end_index(Z_INDEX), &
+        !$omp&    current_state%local_grid%local_domain_start_index(Y_INDEX):current_state%local_grid%local_domain_end_index(Y_INDEX), &
+        !$omp&    current_state%local_grid%local_domain_start_index(X_INDEX):current_state%local_grid%local_domain_end_index(X_INDEX)))
         call check(nf90_inq_varid(ncdf_id, "zqi", variable_id))
         call check(nf90_get_var(ncdf_id, variable_id, current_state%zqi%data( &
             current_state%local_grid%local_domain_start_index(Z_INDEX):current_state%local_grid%local_domain_end_index(Z_INDEX), &
@@ -2915,6 +2974,10 @@ contains
             current_state%local_grid%start(X_INDEX)], &
             count=[1, current_state%local_grid%size(Z_INDEX), current_state%local_grid%size(Y_INDEX), &
             current_state%local_grid%size(X_INDEX)]))
+        !$omp target update to( current_state%zqi%data( &
+        !$omp&    current_state%local_grid%local_domain_start_index(Z_INDEX):current_state%local_grid%local_domain_end_index(Z_INDEX), &
+        !$omp&    current_state%local_grid%local_domain_start_index(Y_INDEX):current_state%local_grid%local_domain_end_index(Y_INDEX), &
+        !$omp&    current_state%local_grid%local_domain_start_index(X_INDEX):current_state%local_grid%local_domain_end_index(X_INDEX)))
        end if
 
        call check_top(zztop, z_init_pl_q(size(z_init_pl_q)), 'z_init_pl_q')
@@ -2928,6 +2991,7 @@ contains
              current_state%qs%data(:,j,i) = current_state%global_grid%configuration%vertical%qs_init(:)
            end do
          end do
+         !$omp target update to(current_state%qs%data)
        else
         call check(nf90_inq_varid(ncdf_id, "qs", variable_id))
         call check(nf90_get_var(ncdf_id, variable_id, current_state%qs%data( &
@@ -2938,6 +3002,10 @@ contains
             current_state%local_grid%start(X_INDEX)], &
             count=[1, current_state%local_grid%size(Z_INDEX), current_state%local_grid%size(Y_INDEX), &
             current_state%local_grid%size(X_INDEX)]))
+        !$omp target update to(current_state%qs%data( &
+        !$omp&    current_state%local_grid%local_domain_start_index(Z_INDEX):current_state%local_grid%local_domain_end_index(Z_INDEX), &
+        !$omp&    current_state%local_grid%local_domain_start_index(Y_INDEX):current_state%local_grid%local_domain_end_index(Y_INDEX), &
+        !$omp&    current_state%local_grid%local_domain_start_index(X_INDEX):current_state%local_grid%local_domain_end_index(X_INDEX)))
         call check(nf90_inq_varid(ncdf_id, "zqs", variable_id))
         call check(nf90_get_var(ncdf_id, variable_id, current_state%zqs%data( &
             current_state%local_grid%local_domain_start_index(Z_INDEX):current_state%local_grid%local_domain_end_index(Z_INDEX), &
@@ -2947,6 +3015,10 @@ contains
             current_state%local_grid%start(X_INDEX)], &
             count=[1, current_state%local_grid%size(Z_INDEX), current_state%local_grid%size(Y_INDEX), &
             current_state%local_grid%size(X_INDEX)]))
+        !$omp target update to(current_state%zqs%data( &
+        !$omp&    current_state%local_grid%local_domain_start_index(Z_INDEX):current_state%local_grid%local_domain_end_index(Z_INDEX), &
+        !$omp&    current_state%local_grid%local_domain_start_index(Y_INDEX):current_state%local_grid%local_domain_end_index(Y_INDEX), &
+        !$omp&    current_state%local_grid%local_domain_start_index(X_INDEX):current_state%local_grid%local_domain_end_index(X_INDEX)))
        end if
 
        call check_top(zztop, z_init_pl_q(size(z_init_pl_q)), 'z_init_pl_q')
@@ -2960,6 +3032,7 @@ contains
              current_state%qg%data(:,j,i) = current_state%global_grid%configuration%vertical%qg_init(:)
            end do
          end do
+         !$omp target update to(current_state%qg%data)
        else
         call check(nf90_inq_varid(ncdf_id, "qg", variable_id))
         call check(nf90_get_var(ncdf_id, variable_id, current_state%qg%data( &
@@ -2970,6 +3043,10 @@ contains
             current_state%local_grid%start(X_INDEX)], &
             count=[1, current_state%local_grid%size(Z_INDEX), current_state%local_grid%size(Y_INDEX), &
             current_state%local_grid%size(X_INDEX)]))
+        !$omp target update to(current_state%qg%data( &
+        !$omp&    current_state%local_grid%local_domain_start_index(Z_INDEX):current_state%local_grid%local_domain_end_index(Z_INDEX), &
+        !$omp&    current_state%local_grid%local_domain_start_index(Y_INDEX):current_state%local_grid%local_domain_end_index(Y_INDEX), &
+        !$omp&    current_state%local_grid%local_domain_start_index(X_INDEX):current_state%local_grid%local_domain_end_index(X_INDEX)))
         call check(nf90_inq_varid(ncdf_id, "zqg", variable_id))
         call check(nf90_get_var(ncdf_id, variable_id, current_state%zqg%data( &
             current_state%local_grid%local_domain_start_index(Z_INDEX):current_state%local_grid%local_domain_end_index(Z_INDEX), &
@@ -2979,6 +3056,10 @@ contains
             current_state%local_grid%start(X_INDEX)], &
             count=[1, current_state%local_grid%size(Z_INDEX), current_state%local_grid%size(Y_INDEX), &
             current_state%local_grid%size(X_INDEX)]))
+        !$omp target update to(current_state%zqg%data( &
+        !$omp&    current_state%local_grid%local_domain_start_index(Z_INDEX):current_state%local_grid%local_domain_end_index(Z_INDEX), &
+        !$omp&    current_state%local_grid%local_domain_start_index(Y_INDEX):current_state%local_grid%local_domain_end_index(Y_INDEX), &
+        !$omp&    current_state%local_grid%local_domain_start_index(X_INDEX):current_state%local_grid%local_domain_end_index(X_INDEX)))
        end if
 
        call check_top(zztop, z_init_pl_q(size(z_init_pl_q)), 'z_init_pl_q')
@@ -2992,6 +3073,7 @@ contains
              current_state%qAitkenSolMass%data(:,j,i) = current_state%global_grid%configuration%vertical%qAitkenSolMass_init(:)
            end do
          end do
+         !$omp target update to(current_state%qAitkenSolMass%data)
        else
         call check(nf90_inq_varid(ncdf_id, "qAitkenSolMass", variable_id))
         call check(nf90_get_var(ncdf_id, variable_id, current_state%qAitkenSolMass%data( &
@@ -3002,6 +3084,10 @@ contains
             current_state%local_grid%start(X_INDEX)], &
             count=[1, current_state%local_grid%size(Z_INDEX), current_state%local_grid%size(Y_INDEX), &
             current_state%local_grid%size(X_INDEX)]))
+        !$omp target update to(current_state%qAitkenSolMass%data( &
+        !$omp&    current_state%local_grid%local_domain_start_index(Z_INDEX):current_state%local_grid%local_domain_end_index(Z_INDEX), &
+        !$omp&    current_state%local_grid%local_domain_start_index(Y_INDEX):current_state%local_grid%local_domain_end_index(Y_INDEX), &
+        !$omp&    current_state%local_grid%local_domain_start_index(X_INDEX):current_state%local_grid%local_domain_end_index(X_INDEX)))
         call check(nf90_inq_varid(ncdf_id, "zqAitkenSolMass", variable_id))
         call check(nf90_get_var(ncdf_id, variable_id, current_state%zqAitkenSolMass%data( &
             current_state%local_grid%local_domain_start_index(Z_INDEX):current_state%local_grid%local_domain_end_index(Z_INDEX), &
@@ -3011,6 +3097,10 @@ contains
             current_state%local_grid%start(X_INDEX)], &
             count=[1, current_state%local_grid%size(Z_INDEX), current_state%local_grid%size(Y_INDEX), &
             current_state%local_grid%size(X_INDEX)]))
+        !$omp target update to(current_state%zqAitkenSolMass%data( &
+        !$omp&    current_state%local_grid%local_domain_start_index(Z_INDEX):current_state%local_grid%local_domain_end_index(Z_INDEX), &
+        !$omp&    current_state%local_grid%local_domain_start_index(Y_INDEX):current_state%local_grid%local_domain_end_index(Y_INDEX), &
+        !$omp&    current_state%local_grid%local_domain_start_index(X_INDEX):current_state%local_grid%local_domain_end_index(X_INDEX)))
        end if
 
        call check_top(zztop, z_init_pl_q(size(z_init_pl_q)), 'z_init_pl_q')
@@ -3024,6 +3114,7 @@ contains
              current_state%qAccumSolMass%data(:,j,i) = current_state%global_grid%configuration%vertical%qAccumSolMass_init(:)
            end do
          end do
+         !$omp target update to(current_state%qAccumSolMass%data)
        else
         call check(nf90_inq_varid(ncdf_id, "qAccumSolMass", variable_id))
         call check(nf90_get_var(ncdf_id, variable_id, current_state%qAccumSolMass%data( &
@@ -3034,6 +3125,10 @@ contains
             current_state%local_grid%start(X_INDEX)], &
             count=[1, current_state%local_grid%size(Z_INDEX), current_state%local_grid%size(Y_INDEX), &
             current_state%local_grid%size(X_INDEX)]))
+        !$omp target update to(current_state%qAccumSolMass%data( &
+        !$omp&    current_state%local_grid%local_domain_start_index(Z_INDEX):current_state%local_grid%local_domain_end_index(Z_INDEX), &
+        !$omp&    current_state%local_grid%local_domain_start_index(Y_INDEX):current_state%local_grid%local_domain_end_index(Y_INDEX), &
+        !$omp&    current_state%local_grid%local_domain_start_index(X_INDEX):current_state%local_grid%local_domain_end_index(X_INDEX)))
         call check(nf90_inq_varid(ncdf_id, "zqAccumSolMass", variable_id))
         call check(nf90_get_var(ncdf_id, variable_id, current_state%zqAccumSolMass%data( &
             current_state%local_grid%local_domain_start_index(Z_INDEX):current_state%local_grid%local_domain_end_index(Z_INDEX), &
@@ -3043,6 +3138,10 @@ contains
             current_state%local_grid%start(X_INDEX)], &
             count=[1, current_state%local_grid%size(Z_INDEX), current_state%local_grid%size(Y_INDEX), &
             current_state%local_grid%size(X_INDEX)]))
+        !$omp target update to(current_state%zqAccumSolMass%data( &
+        !$omp&    current_state%local_grid%local_domain_start_index(Z_INDEX):current_state%local_grid%local_domain_end_index(Z_INDEX), &
+        !$omp&    current_state%local_grid%local_domain_start_index(Y_INDEX):current_state%local_grid%local_domain_end_index(Y_INDEX), &
+        !$omp&    current_state%local_grid%local_domain_start_index(X_INDEX):current_state%local_grid%local_domain_end_index(X_INDEX)))
        end if
 
        call check_top(zztop, z_init_pl_q(size(z_init_pl_q)), 'z_init_pl_q')
@@ -3056,6 +3155,7 @@ contains
              current_state%qAccumInsolMass%data(:,j,i) = current_state%global_grid%configuration%vertical%qAccumInsolMass_init(:)
            end do
          end do
+         !$omp target update to(current_state%qAccumInsolMass%data)
        else
         call check(nf90_inq_varid(ncdf_id, "qAccumInsolMass", variable_id))
         call check(nf90_get_var(ncdf_id, variable_id, current_state%qAccumInsolMass%data( &
@@ -3066,6 +3166,10 @@ contains
             current_state%local_grid%start(X_INDEX)], &
             count=[1, current_state%local_grid%size(Z_INDEX), current_state%local_grid%size(Y_INDEX), &
             current_state%local_grid%size(X_INDEX)]))
+        !$omp target update to(current_state%qAccumInsolMass%data( &
+        !$omp&    current_state%local_grid%local_domain_start_index(Z_INDEX):current_state%local_grid%local_domain_end_index(Z_INDEX), &
+        !$omp&    current_state%local_grid%local_domain_start_index(Y_INDEX):current_state%local_grid%local_domain_end_index(Y_INDEX), &
+        !$omp&    current_state%local_grid%local_domain_start_index(X_INDEX):current_state%local_grid%local_domain_end_index(X_INDEX)))
         call check(nf90_inq_varid(ncdf_id, "zqAccumInsolMass", variable_id))
         call check(nf90_get_var(ncdf_id, variable_id, current_state%zqAccumInsolMass%data( &
             current_state%local_grid%local_domain_start_index(Z_INDEX):current_state%local_grid%local_domain_end_index(Z_INDEX), &
@@ -3075,6 +3179,10 @@ contains
             current_state%local_grid%start(X_INDEX)], &
             count=[1, current_state%local_grid%size(Z_INDEX), current_state%local_grid%size(Y_INDEX), &
             current_state%local_grid%size(X_INDEX)]))
+        !$omp target update to(current_state%zqAccumInsolMass%data( &
+        !$omp&    current_state%local_grid%local_domain_start_index(Z_INDEX):current_state%local_grid%local_domain_end_index(Z_INDEX), &
+        !$omp&    current_state%local_grid%local_domain_start_index(Y_INDEX):current_state%local_grid%local_domain_end_index(Y_INDEX), &
+        !$omp&    current_state%local_grid%local_domain_start_index(X_INDEX):current_state%local_grid%local_domain_end_index(X_INDEX)))
        end if
 
        call check_top(zztop, z_init_pl_q(size(z_init_pl_q)), 'z_init_pl_q')
@@ -3088,6 +3196,7 @@ contains
              current_state%qCoarseSolMass%data(:,j,i) = current_state%global_grid%configuration%vertical%qCoarseSolMass_init(:)
            end do
          end do
+         !$omp target update to(current_state%qCoarseSolMass%data)
        else
         call check(nf90_inq_varid(ncdf_id, "qCoarseSolMass", variable_id))
         call check(nf90_get_var(ncdf_id, variable_id, current_state%qCoarseSolMass%data( &
@@ -3098,6 +3207,10 @@ contains
             current_state%local_grid%start(X_INDEX)], &
             count=[1, current_state%local_grid%size(Z_INDEX), current_state%local_grid%size(Y_INDEX), &
             current_state%local_grid%size(X_INDEX)]))
+        !$omp target update to(current_state%qCoarseSolMass%data( &
+        !$omp&    current_state%local_grid%local_domain_start_index(Z_INDEX):current_state%local_grid%local_domain_end_index(Z_INDEX), &
+        !$omp&    current_state%local_grid%local_domain_start_index(Y_INDEX):current_state%local_grid%local_domain_end_index(Y_INDEX), &
+        !$omp&    current_state%local_grid%local_domain_start_index(X_INDEX):current_state%local_grid%local_domain_end_index(X_INDEX)))
         call check(nf90_inq_varid(ncdf_id, "zqCoarseSolMass", variable_id))
         call check(nf90_get_var(ncdf_id, variable_id, current_state%zqCoarseSolMass%data( &
             current_state%local_grid%local_domain_start_index(Z_INDEX):current_state%local_grid%local_domain_end_index(Z_INDEX), &
@@ -3107,6 +3220,10 @@ contains
             current_state%local_grid%start(X_INDEX)], &
             count=[1, current_state%local_grid%size(Z_INDEX), current_state%local_grid%size(Y_INDEX), &
             current_state%local_grid%size(X_INDEX)]))
+        !$omp target update to(current_state%zqCoarseSolMass%data( &
+        !$omp&    current_state%local_grid%local_domain_start_index(Z_INDEX):current_state%local_grid%local_domain_end_index(Z_INDEX), &
+        !$omp&    current_state%local_grid%local_domain_start_index(Y_INDEX):current_state%local_grid%local_domain_end_index(Y_INDEX), &
+        !$omp&    current_state%local_grid%local_domain_start_index(X_INDEX):current_state%local_grid%local_domain_end_index(X_INDEX)))
        end if
 
        call check_top(zztop, z_init_pl_q(size(z_init_pl_q)), 'z_init_pl_q')
@@ -3125,6 +3242,7 @@ contains
                           current_state%global_grid%configuration%vertical%qCoarseDustMass_init(:)
              end do
            end do
+           !$omp target update to(current_state%qCoarseDustMass%data)
          else
             do i=current_state%local_grid%local_domain_start_index(X_INDEX), &
                   current_state%local_grid%local_domain_end_index(X_INDEX)
@@ -3134,6 +3252,7 @@ contains
                       current_state%global_grid%configuration%vertical%qCoarseDustMass_init(:)
               end do
             end do
+            !$omp target update to(current_state%qCoarseDustMass%data)
          end if
          else if (current_state%parallel%dim_sizes(X_INDEX) .gt. 1 .or. current_state%parallel%dim_sizes(Y_INDEX) .gt. 1) then
          if (custom .eqv. .true.) then
@@ -3147,7 +3266,8 @@ contains
                     current_state%local_grid%local_domain_end_index(Y_INDEX)
               current_state%qCoarseDustMass%data(:,j,i) = current_state%global_grid%configuration%vertical%qCoarseDustMass_init(:)
             end do
-          end do
+           end do
+           !$omp target update to(current_state%qCoarseDustMass%data)
           else if (x_right .ge. (iter_para*current_state%local_grid%size(X_INDEX)+1) .and. &
             x_right .le. (iter_para + 1)*current_state%local_grid%size(X_INDEX)) then
            x_local = current_state%local_grid%halo_size(X_INDEX) + x_right - iter_para*current_state%local_grid%size(X_INDEX)
@@ -3156,7 +3276,8 @@ contains
                     current_state%local_grid%local_domain_end_index(Y_INDEX)
               current_state%qCoarseDustMass%data(:,j,i) = current_state%global_grid%configuration%vertical%qCoarseDustMass_init(:)
             end do
-          end do
+           end do
+           !$omp target update to(current_state%qCoarseDustMass%data)
           else if (x_right .lt. (iter_para)*current_state%local_grid%size(X_INDEX) .or. &
            x_right .gt. (iter_para + 1)*current_state%local_grid%size(X_INDEX)) then
            do i=current_state%local_grid%local_domain_start_index(X_INDEX), &
@@ -3166,6 +3287,7 @@ contains
                current_state%qCoarseDustMass%data(:,j,i) = current_state%global_grid%configuration%vertical%qCoarseDustMass_init(:)
              end do
            end do
+           !$omp target update to(current_state%qCoarseDustMass%data)
            end if
            end if
            end do
@@ -3181,6 +3303,7 @@ contains
               current_state%qCoarseDustMass%data(:,j,i) = 0.0_DEFAULT_PRECISION
             end do
           end do
+          !$omp target update to(current_state%qCoarseDustMass%data)
           else if (y_right .ge. (iter_para*current_state%local_grid%size(Y_INDEX)+1) .and. &
               y_right .le. (iter_para + 1)*current_state%local_grid%size(Y_INDEX)) then
            y_local = current_state%local_grid%halo_size(Y_INDEX) + y_right - iter_para*current_state%local_grid%size(Y_INDEX)
@@ -3190,6 +3313,7 @@ contains
               current_state%qCoarseDustMass%data(:,j,i) = 0.0_DEFAULT_PRECISION
             end do
           end do
+          !$omp target update to(current_state%qCoarseDustMass%data)
           end if
           end if
           end do
@@ -3201,6 +3325,7 @@ contains
               current_state%qCoarseDustMass%data(:,j,i) = current_state%global_grid%configuration%vertical%qCoarseDustMass_init(:)
             end do
           end do
+          !$omp target update to(current_state%qCoarseDustMass%data)
          end if
          end if
        else
@@ -3213,6 +3338,10 @@ contains
             current_state%local_grid%start(X_INDEX)], &
             count=[1, current_state%local_grid%size(Z_INDEX), current_state%local_grid%size(Y_INDEX), &
             current_state%local_grid%size(X_INDEX)]))
+        !$omp target update to(current_state%qCoarseDustMass%data( &
+        !$omp&    current_state%local_grid%local_domain_start_index(Z_INDEX):current_state%local_grid%local_domain_end_index(Z_INDEX), &
+        !$omp&    current_state%local_grid%local_domain_start_index(Y_INDEX):current_state%local_grid%local_domain_end_index(Y_INDEX), &
+        !$omp&    current_state%local_grid%local_domain_start_index(X_INDEX):current_state%local_grid%local_domain_end_index(X_INDEX)))
         call check(nf90_inq_varid(ncdf_id, "zqCoarseDustMass", variable_id))
         call check(nf90_get_var(ncdf_id, variable_id, current_state%zqCoarseDustMass%data( &
             current_state%local_grid%local_domain_start_index(Z_INDEX):current_state%local_grid%local_domain_end_index(Z_INDEX), &
@@ -3222,6 +3351,10 @@ contains
             current_state%local_grid%start(X_INDEX)], &
             count=[1, current_state%local_grid%size(Z_INDEX), current_state%local_grid%size(Y_INDEX), &
             current_state%local_grid%size(X_INDEX)]))
+        !$omp target update to(current_state%zqCoarseDustMass%data( &
+        !$omp&    current_state%local_grid%local_domain_start_index(Z_INDEX):current_state%local_grid%local_domain_end_index(Z_INDEX), &
+        !$omp&    current_state%local_grid%local_domain_start_index(Y_INDEX):current_state%local_grid%local_domain_end_index(Y_INDEX), &
+        !$omp&    current_state%local_grid%local_domain_start_index(X_INDEX):current_state%local_grid%local_domain_end_index(X_INDEX)))
        end if
     end if
 
@@ -3237,6 +3370,7 @@ contains
             current_state%nl%data(:,j,i) = current_state%global_grid%configuration%vertical%nl_init(:)
           end do
         end do
+        !$omp target update to(current_state%nl%data)
       else
         call check(nf90_inq_varid(ncdf_id, "nl", variable_id))
         call check(nf90_get_var(ncdf_id, variable_id, current_state%nl%data( &
@@ -3247,6 +3381,10 @@ contains
             current_state%local_grid%start(X_INDEX)], &
             count=[1, current_state%local_grid%size(Z_INDEX), current_state%local_grid%size(Y_INDEX), &
             current_state%local_grid%size(X_INDEX)]))
+        !$omp target update to(current_state%nl%data( &
+        !$omp&    current_state%local_grid%local_domain_start_index(Z_INDEX):current_state%local_grid%local_domain_end_index(Z_INDEX), &
+        !$omp&    current_state%local_grid%local_domain_start_index(Y_INDEX):current_state%local_grid%local_domain_end_index(Y_INDEX), &
+        !$omp&    current_state%local_grid%local_domain_start_index(X_INDEX):current_state%local_grid%local_domain_end_index(X_INDEX)))
         call check(nf90_inq_varid(ncdf_id, "znl", variable_id))
         call check(nf90_get_var(ncdf_id, variable_id, current_state%znl%data( &
             current_state%local_grid%local_domain_start_index(Z_INDEX):current_state%local_grid%local_domain_end_index(Z_INDEX), &
@@ -3256,6 +3394,10 @@ contains
             current_state%local_grid%start(X_INDEX)], &
             count=[1, current_state%local_grid%size(Z_INDEX), current_state%local_grid%size(Y_INDEX), &
             current_state%local_grid%size(X_INDEX)]))
+        !$omp target update to(current_state%znl%data( &
+        !$omp&    current_state%local_grid%local_domain_start_index(Z_INDEX):current_state%local_grid%local_domain_end_index(Z_INDEX), &
+        !$omp&    current_state%local_grid%local_domain_start_index(Y_INDEX):current_state%local_grid%local_domain_end_index(Y_INDEX), &
+        !$omp&    current_state%local_grid%local_domain_start_index(X_INDEX):current_state%local_grid%local_domain_end_index(X_INDEX)))
       end if
 
       call check_top(zztop, z_init_pl_n(size(z_init_pl_n)), 'z_init_pl_n')
@@ -3269,6 +3411,7 @@ contains
             current_state%nr%data(:,j,i) = current_state%global_grid%configuration%vertical%nr_init(:)
           end do
         end do
+        !$omp target update to(current_state%nr%data)
       else
         call check(nf90_inq_varid(ncdf_id, "nr", variable_id))
         call check(nf90_get_var(ncdf_id, variable_id, current_state%nr%data( &
@@ -3279,6 +3422,10 @@ contains
             current_state%local_grid%start(X_INDEX)], &
             count=[1, current_state%local_grid%size(Z_INDEX), current_state%local_grid%size(Y_INDEX), &
             current_state%local_grid%size(X_INDEX)]))
+        !$omp target update to(current_state%nr%data( &
+        !$omp&    current_state%local_grid%local_domain_start_index(Z_INDEX):current_state%local_grid%local_domain_end_index(Z_INDEX), &
+        !$omp&    current_state%local_grid%local_domain_start_index(Y_INDEX):current_state%local_grid%local_domain_end_index(Y_INDEX), &
+        !$omp&    current_state%local_grid%local_domain_start_index(X_INDEX):current_state%local_grid%local_domain_end_index(X_INDEX)))
         call check(nf90_inq_varid(ncdf_id, "znr", variable_id))
         call check(nf90_get_var(ncdf_id, variable_id, current_state%znr%data( &
             current_state%local_grid%local_domain_start_index(Z_INDEX):current_state%local_grid%local_domain_end_index(Z_INDEX), &
@@ -3288,6 +3435,10 @@ contains
             current_state%local_grid%start(X_INDEX)], &
             count=[1, current_state%local_grid%size(Z_INDEX), current_state%local_grid%size(Y_INDEX), &
             current_state%local_grid%size(X_INDEX)]))
+        !$omp target update to(current_state%znr%data( &
+        !$omp&    current_state%local_grid%local_domain_start_index(Z_INDEX):current_state%local_grid%local_domain_end_index(Z_INDEX), &
+        !$omp&    current_state%local_grid%local_domain_start_index(Y_INDEX):current_state%local_grid%local_domain_end_index(Y_INDEX), &
+        !$omp&    current_state%local_grid%local_domain_start_index(X_INDEX):current_state%local_grid%local_domain_end_index(X_INDEX)))
       end if
 
       call check_top(zztop, z_init_pl_n(size(z_init_pl_n)), 'z_init_pl_n')
@@ -3301,6 +3452,7 @@ contains
             current_state%ni%data(:,j,i) = current_state%global_grid%configuration%vertical%ni_init(:)
           end do
         end do
+        !$omp target update to(current_state%ni%data)
       else
         call check(nf90_inq_varid(ncdf_id, "ni", variable_id))
         call check(nf90_get_var(ncdf_id, variable_id, current_state%ni%data( &
@@ -3311,6 +3463,10 @@ contains
             current_state%local_grid%start(X_INDEX)], &
             count=[1, current_state%local_grid%size(Z_INDEX), current_state%local_grid%size(Y_INDEX), &
             current_state%local_grid%size(X_INDEX)]))
+        !$omp target update to(current_state%ni%data( &
+        !$omp&    current_state%local_grid%local_domain_start_index(Z_INDEX):current_state%local_grid%local_domain_end_index(Z_INDEX), &
+        !$omp&    current_state%local_grid%local_domain_start_index(Y_INDEX):current_state%local_grid%local_domain_end_index(Y_INDEX), &
+        !$omp&    current_state%local_grid%local_domain_start_index(X_INDEX):current_state%local_grid%local_domain_end_index(X_INDEX)))
         call check(nf90_inq_varid(ncdf_id, "zni", variable_id))
         call check(nf90_get_var(ncdf_id, variable_id, current_state%zni%data( &
             current_state%local_grid%local_domain_start_index(Z_INDEX):current_state%local_grid%local_domain_end_index(Z_INDEX), &
@@ -3320,6 +3476,10 @@ contains
             current_state%local_grid%start(X_INDEX)], &
             count=[1, current_state%local_grid%size(Z_INDEX), current_state%local_grid%size(Y_INDEX), &
             current_state%local_grid%size(X_INDEX)]))
+        !$omp target update to(current_state%zni%data( &
+        !$omp&    current_state%local_grid%local_domain_start_index(Z_INDEX):current_state%local_grid%local_domain_end_index(Z_INDEX), &
+        !$omp&    current_state%local_grid%local_domain_start_index(Y_INDEX):current_state%local_grid%local_domain_end_index(Y_INDEX), &
+        !$omp&    current_state%local_grid%local_domain_start_index(X_INDEX):current_state%local_grid%local_domain_end_index(X_INDEX)))
       end if
 
       call check_top(zztop, z_init_pl_n(size(z_init_pl_n)), 'z_init_pl_n')
@@ -3333,6 +3493,7 @@ contains
             current_state%ns%data(:,j,i) = current_state%global_grid%configuration%vertical%ns_init(:)
           end do
         end do
+        !$omp target update to(current_state%ns%data)
       else
         call check(nf90_inq_varid(ncdf_id, "ns", variable_id))
         call check(nf90_get_var(ncdf_id, variable_id, current_state%ns%data( &
@@ -3343,6 +3504,10 @@ contains
             current_state%local_grid%start(X_INDEX)], &
             count=[1, current_state%local_grid%size(Z_INDEX), current_state%local_grid%size(Y_INDEX), &
             current_state%local_grid%size(X_INDEX)]))
+        !$omp target update to(current_state%ns%data( &
+        !$omp&    current_state%local_grid%local_domain_start_index(Z_INDEX):current_state%local_grid%local_domain_end_index(Z_INDEX), &
+        !$omp&    current_state%local_grid%local_domain_start_index(Y_INDEX):current_state%local_grid%local_domain_end_index(Y_INDEX), &
+        !$omp&    current_state%local_grid%local_domain_start_index(X_INDEX):current_state%local_grid%local_domain_end_index(X_INDEX)))
         call check(nf90_inq_varid(ncdf_id, "zns", variable_id))
         call check(nf90_get_var(ncdf_id, variable_id, current_state%zns%data( &
             current_state%local_grid%local_domain_start_index(Z_INDEX):current_state%local_grid%local_domain_end_index(Z_INDEX), &
@@ -3352,6 +3517,10 @@ contains
             current_state%local_grid%start(X_INDEX)], &
             count=[1, current_state%local_grid%size(Z_INDEX), current_state%local_grid%size(Y_INDEX), &
             current_state%local_grid%size(X_INDEX)]))
+        !$omp target update to(current_state%zns%data( &
+        !$omp&    current_state%local_grid%local_domain_start_index(Z_INDEX):current_state%local_grid%local_domain_end_index(Z_INDEX), &
+        !$omp&    current_state%local_grid%local_domain_start_index(Y_INDEX):current_state%local_grid%local_domain_end_index(Y_INDEX), &
+        !$omp&    current_state%local_grid%local_domain_start_index(X_INDEX):current_state%local_grid%local_domain_end_index(X_INDEX)))
       end if
 
       call check_top(zztop, z_init_pl_n(size(z_init_pl_n)), 'z_init_pl_n')
@@ -3362,9 +3531,10 @@ contains
       if (.not. current_state%continuation_run) then
         do i=current_state%local_grid%local_domain_start_index(X_INDEX), current_state%local_grid%local_domain_end_index(X_INDEX)
           do j=current_state%local_grid%local_domain_start_index(Y_INDEX), current_state%local_grid%local_domain_end_index(Y_INDEX)
-            current_state%ns%data(:,j,i) = current_state%global_grid%configuration%vertical%ng_init(:)
+            current_state%ng%data(:,j,i) = current_state%global_grid%configuration%vertical%ng_init(:)
           end do
         end do
+        !$omp target update to(current_state%ng%data)
       else
         call check(nf90_inq_varid(ncdf_id, "ng", variable_id))
         call check(nf90_get_var(ncdf_id, variable_id, current_state%ng%data( &
@@ -3375,6 +3545,10 @@ contains
             current_state%local_grid%start(X_INDEX)], &
             count=[1, current_state%local_grid%size(Z_INDEX), current_state%local_grid%size(Y_INDEX), &
             current_state%local_grid%size(X_INDEX)]))
+        !$omp target update to(current_state%ng%data( &
+        !$omp&    current_state%local_grid%local_domain_start_index(Z_INDEX):current_state%local_grid%local_domain_end_index(Z_INDEX), &
+        !$omp&    current_state%local_grid%local_domain_start_index(Y_INDEX):current_state%local_grid%local_domain_end_index(Y_INDEX), &
+        !$omp&    current_state%local_grid%local_domain_start_index(X_INDEX):current_state%local_grid%local_domain_end_index(X_INDEX)))
         call check(nf90_inq_varid(ncdf_id, "zng", variable_id))
         call check(nf90_get_var(ncdf_id, variable_id, current_state%zng%data( &
             current_state%local_grid%local_domain_start_index(Z_INDEX):current_state%local_grid%local_domain_end_index(Z_INDEX), &
@@ -3384,6 +3558,10 @@ contains
             current_state%local_grid%start(X_INDEX)], &
             count=[1, current_state%local_grid%size(Z_INDEX), current_state%local_grid%size(Y_INDEX), &
             current_state%local_grid%size(X_INDEX)]))
+        !$omp target update to(current_state%zng%data( &
+        !$omp&    current_state%local_grid%local_domain_start_index(Z_INDEX):current_state%local_grid%local_domain_end_index(Z_INDEX), &
+        !$omp&    current_state%local_grid%local_domain_start_index(Y_INDEX):current_state%local_grid%local_domain_end_index(Y_INDEX), &
+        !$omp&    current_state%local_grid%local_domain_start_index(X_INDEX):current_state%local_grid%local_domain_end_index(X_INDEX)))
       end if
 
       call check_top(zztop, z_init_pl_n(size(z_init_pl_n)), 'z_init_pl_n')
@@ -3397,6 +3575,7 @@ contains
             current_state%nAitkenSolNumber%data(:,j,i) = current_state%global_grid%configuration%vertical%nAitkenSolNumber_init(:)
           end do
         end do
+        !$omp target update to(current_state%nAitkenSolNumber%data)
       else
         call check(nf90_inq_varid(ncdf_id, "nAitkenSolNumber", variable_id))
         call check(nf90_get_var(ncdf_id, variable_id, current_state%nAitkenSolNumber%data( &
@@ -3407,6 +3586,10 @@ contains
             current_state%local_grid%start(X_INDEX)], &
             count=[1, current_state%local_grid%size(Z_INDEX), current_state%local_grid%size(Y_INDEX), &
             current_state%local_grid%size(X_INDEX)]))
+        !$omp target update to(current_state%nAitkenSolNumber%data( &
+        !$omp&    current_state%local_grid%local_domain_start_index(Z_INDEX):current_state%local_grid%local_domain_end_index(Z_INDEX), &
+        !$omp&    current_state%local_grid%local_domain_start_index(Y_INDEX):current_state%local_grid%local_domain_end_index(Y_INDEX), &
+        !$omp&    current_state%local_grid%local_domain_start_index(X_INDEX):current_state%local_grid%local_domain_end_index(X_INDEX)))
         call check(nf90_inq_varid(ncdf_id, "znAitkenSolNumber", variable_id))
         call check(nf90_get_var(ncdf_id, variable_id, current_state%znAitkenSolNumber%data( &
             current_state%local_grid%local_domain_start_index(Z_INDEX):current_state%local_grid%local_domain_end_index(Z_INDEX), &
@@ -3416,6 +3599,10 @@ contains
             current_state%local_grid%start(X_INDEX)], &
             count=[1, current_state%local_grid%size(Z_INDEX), current_state%local_grid%size(Y_INDEX), &
             current_state%local_grid%size(X_INDEX)]))
+        !$omp target update to(current_state%znAitkenSolNumber%data( &
+        !$omp&    current_state%local_grid%local_domain_start_index(Z_INDEX):current_state%local_grid%local_domain_end_index(Z_INDEX), &
+        !$omp&    current_state%local_grid%local_domain_start_index(Y_INDEX):current_state%local_grid%local_domain_end_index(Y_INDEX), &
+        !$omp&    current_state%local_grid%local_domain_start_index(X_INDEX):current_state%local_grid%local_domain_end_index(X_INDEX)))
       end if
 
       call check_top(zztop, z_init_pl_n(size(z_init_pl_n)), 'z_init_pl_n')
@@ -3429,6 +3616,7 @@ contains
             current_state%nAccumSolNumber%data(:,j,i) = current_state%global_grid%configuration%vertical%nAccumSolNumber_init(:)
           end do
         end do
+        !$omp target update to(current_state%nAccumSolNumber%data)
       else
         call check(nf90_inq_varid(ncdf_id, "nAccumSolNumber", variable_id))
         call check(nf90_get_var(ncdf_id, variable_id, current_state%nAccumSolNumber%data( &
@@ -3439,6 +3627,10 @@ contains
             current_state%local_grid%start(X_INDEX)], &
             count=[1, current_state%local_grid%size(Z_INDEX), current_state%local_grid%size(Y_INDEX), &
             current_state%local_grid%size(X_INDEX)]))
+        !$omp target update to(current_state%nAccumSolNumber%data( &
+        !$omp&    current_state%local_grid%local_domain_start_index(Z_INDEX):current_state%local_grid%local_domain_end_index(Z_INDEX), &
+        !$omp&    current_state%local_grid%local_domain_start_index(Y_INDEX):current_state%local_grid%local_domain_end_index(Y_INDEX), &
+        !$omp&    current_state%local_grid%local_domain_start_index(X_INDEX):current_state%local_grid%local_domain_end_index(X_INDEX)))
         call check(nf90_inq_varid(ncdf_id, "znAccumSolNumber", variable_id))
         call check(nf90_get_var(ncdf_id, variable_id, current_state%znAccumSolNumber%data( &
             current_state%local_grid%local_domain_start_index(Z_INDEX):current_state%local_grid%local_domain_end_index(Z_INDEX), &
@@ -3448,6 +3640,10 @@ contains
             current_state%local_grid%start(X_INDEX)], &
             count=[1, current_state%local_grid%size(Z_INDEX), current_state%local_grid%size(Y_INDEX), &
             current_state%local_grid%size(X_INDEX)]))
+        !$omp target update to(current_state%znAccumSolNumber%data( &
+        !$omp&    current_state%local_grid%local_domain_start_index(Z_INDEX):current_state%local_grid%local_domain_end_index(Z_INDEX), &
+        !$omp&    current_state%local_grid%local_domain_start_index(Y_INDEX):current_state%local_grid%local_domain_end_index(Y_INDEX), &
+        !$omp&    current_state%local_grid%local_domain_start_index(X_INDEX):current_state%local_grid%local_domain_end_index(X_INDEX)))
       end if
 
       call check_top(zztop, z_init_pl_n(size(z_init_pl_n)), 'z_init_pl_n')
@@ -3461,6 +3657,7 @@ contains
             current_state%nAccumInsolNumber%data(:,j,i) = current_state%global_grid%configuration%vertical%nAccumInsolNumber_init(:)
           end do
         end do
+        !$omp target update to(current_state%nAccumInsolNumber%data)
       else
         call check(nf90_inq_varid(ncdf_id, "nAccumInsolNumber", variable_id))
         call check(nf90_get_var(ncdf_id, variable_id, current_state%nAccumInsolNumber%data( &
@@ -3471,6 +3668,10 @@ contains
             current_state%local_grid%start(X_INDEX)], &
             count=[1, current_state%local_grid%size(Z_INDEX), current_state%local_grid%size(Y_INDEX), &
             current_state%local_grid%size(X_INDEX)]))
+        !$omp target update to(current_state%nAccumInsolNumber%data( &
+        !$omp&    current_state%local_grid%local_domain_start_index(Z_INDEX):current_state%local_grid%local_domain_end_index(Z_INDEX), &
+        !$omp&    current_state%local_grid%local_domain_start_index(Y_INDEX):current_state%local_grid%local_domain_end_index(Y_INDEX), &
+        !$omp&    current_state%local_grid%local_domain_start_index(X_INDEX):current_state%local_grid%local_domain_end_index(X_INDEX)))
         call check(nf90_inq_varid(ncdf_id, "znAccumInsolNumber", variable_id))
         call check(nf90_get_var(ncdf_id, variable_id, current_state%znAccumInsolNumber%data( &
             current_state%local_grid%local_domain_start_index(Z_INDEX):current_state%local_grid%local_domain_end_index(Z_INDEX), &
@@ -3480,6 +3681,10 @@ contains
             current_state%local_grid%start(X_INDEX)], &
             count=[1, current_state%local_grid%size(Z_INDEX), current_state%local_grid%size(Y_INDEX), &
             current_state%local_grid%size(X_INDEX)]))
+        !$omp target update to(current_state%znAccumInsolNumber%data( &
+        !$omp&    current_state%local_grid%local_domain_start_index(Z_INDEX):current_state%local_grid%local_domain_end_index(Z_INDEX), &
+        !$omp&    current_state%local_grid%local_domain_start_index(Y_INDEX):current_state%local_grid%local_domain_end_index(Y_INDEX), &
+        !$omp&    current_state%local_grid%local_domain_start_index(X_INDEX):current_state%local_grid%local_domain_end_index(X_INDEX)))
       end if
 
       call check_top(zztop, z_init_pl_n(size(z_init_pl_n)), 'z_init_pl_n')
@@ -3493,6 +3698,7 @@ contains
             current_state%nCoarseSolNumber%data(:,j,i) = current_state%global_grid%configuration%vertical%nCoarseSolNumber_init(:)
           end do
         end do
+        !$omp target update to(current_state%nCoarseSolNumber%data)
       else
         call check(nf90_inq_varid(ncdf_id, "nCoarseSolNumber", variable_id))
         call check(nf90_get_var(ncdf_id, variable_id, current_state%nCoarseSolNumber%data( &
@@ -3503,6 +3709,10 @@ contains
             current_state%local_grid%start(X_INDEX)], &
             count=[1, current_state%local_grid%size(Z_INDEX), current_state%local_grid%size(Y_INDEX), &
             current_state%local_grid%size(X_INDEX)]))
+        !$omp target update to(current_state%nCoarseSolNumber%data( &
+        !$omp&    current_state%local_grid%local_domain_start_index(Z_INDEX):current_state%local_grid%local_domain_end_index(Z_INDEX), &
+        !$omp&    current_state%local_grid%local_domain_start_index(Y_INDEX):current_state%local_grid%local_domain_end_index(Y_INDEX), &
+        !$omp&    current_state%local_grid%local_domain_start_index(X_INDEX):current_state%local_grid%local_domain_end_index(X_INDEX)))
         call check(nf90_inq_varid(ncdf_id, "znCoarseSolNumber", variable_id))
         call check(nf90_get_var(ncdf_id, variable_id, current_state%znCoarseSolNumber%data( &
             current_state%local_grid%local_domain_start_index(Z_INDEX):current_state%local_grid%local_domain_end_index(Z_INDEX), &
@@ -3512,6 +3722,10 @@ contains
             current_state%local_grid%start(X_INDEX)], &
             count=[1, current_state%local_grid%size(Z_INDEX), current_state%local_grid%size(Y_INDEX), &
             current_state%local_grid%size(X_INDEX)]))
+        !$omp target update to(current_state%znCoarseSolNumber%data( &
+        !$omp&    current_state%local_grid%local_domain_start_index(Z_INDEX):current_state%local_grid%local_domain_end_index(Z_INDEX), &
+        !$omp&    current_state%local_grid%local_domain_start_index(Y_INDEX):current_state%local_grid%local_domain_end_index(Y_INDEX), &
+        !$omp&    current_state%local_grid%local_domain_start_index(X_INDEX):current_state%local_grid%local_domain_end_index(X_INDEX)))
       end if
 
       call check_top(zztop, z_init_pl_n(size(z_init_pl_n)), 'z_init_pl_n')
@@ -3530,6 +3744,7 @@ contains
                       current_state%global_grid%configuration%vertical%nCoarseDustnumber_init(:)
             end do
           end do
+          !$omp target update to(current_state%nCoarseDustnumber%data)
        else
          do i=current_state%local_grid%local_domain_start_index(X_INDEX), current_state%local_grid%local_domain_end_index(X_INDEX)
            do j=current_state%local_grid%local_domain_start_index(Y_INDEX), current_state%local_grid%local_domain_end_index(Y_INDEX)
@@ -3537,6 +3752,7 @@ contains
                   current_state%global_grid%configuration%vertical%nCoarseDustnumber_init(:)
            end do
          end do
+         !$omp target update to(current_state%nCoarseDustnumber%data)
        end if
        else if (current_state%parallel%dim_sizes(X_INDEX) .gt. 1 .or. current_state%parallel%dim_sizes(Y_INDEX) .gt. 1) then
        if (custom .eqv. .true.) then
@@ -3552,6 +3768,7 @@ contains
                       current_state%global_grid%configuration%vertical%nCoarseDustnumber_init(:)
             end do
           end do
+          !$omp target update to(current_state%nCoarseDustnumber%data)
          else if (x_right .ge. (iter_para*current_state%local_grid%size(X_INDEX)+1) .and. &
             x_right .le. (iter_para + 1)*current_state%local_grid%size(X_INDEX)) then
            x_local = current_state%local_grid%halo_size(X_INDEX) + x_right - iter_para*current_state%local_grid%size(X_INDEX)
@@ -3562,6 +3779,7 @@ contains
                       current_state%global_grid%configuration%vertical%nCoarseDustnumber_init(:)
             end do
           end do
+          !$omp target update to(current_state%nCoarseDustnumber%data)
          else if (x_right .lt. (iter_para)*current_state%local_grid%size(X_INDEX) .or. &
            x_right .gt. (iter_para + 1)*current_state%local_grid%size(X_INDEX)) then
            do i=current_state%local_grid%local_domain_start_index(X_INDEX), &
@@ -3572,6 +3790,7 @@ contains
                       current_state%global_grid%configuration%vertical%nCoarseDustnumber_init(:)
              end do
            end do
+           !$omp target update to(current_state%nCoarseDustnumber%data)
          end if
          end if
          end do
@@ -3587,6 +3806,7 @@ contains
               current_state%nCoarseDustnumber%data(:,j,i) = 0.0_DEFAULT_PRECISION
             end do
           end do
+          !$omp target update to(current_state%nCoarseDustnumber%data)
          else if (y_right .ge. (iter_para*current_state%local_grid%size(Y_INDEX)+1) .and. &
             y_right .le. (iter_para + 1)*current_state%local_grid%size(Y_INDEX)) then
            y_local = current_state%local_grid%halo_size(Y_INDEX) + y_right - iter_para*current_state%local_grid%size(Y_INDEX)
@@ -3596,6 +3816,7 @@ contains
               current_state%nCoarseDustnumber%data(:,j,i) = 0.0_DEFAULT_PRECISION
             end do
           end do
+          !$omp target update to(current_state%nCoarseDustnumber%data)
          end if
          end if
          end do
@@ -3606,6 +3827,7 @@ contains
                   current_state%global_grid%configuration%vertical%nCoarseDustnumber_init(:)
            end do
          end do
+         !$omp target update to(current_state%nCoarseDustnumber%data)
        end if
        end if
       else
@@ -3618,6 +3840,10 @@ contains
             current_state%local_grid%start(X_INDEX)], &
             count=[1, current_state%local_grid%size(Z_INDEX), current_state%local_grid%size(Y_INDEX), &
             current_state%local_grid%size(X_INDEX)]))
+        !$omp target update to(current_state%nCoarseDustnumber%data( &
+        !$omp&    current_state%local_grid%local_domain_start_index(Z_INDEX):current_state%local_grid%local_domain_end_index(Z_INDEX), &
+        !$omp&    current_state%local_grid%local_domain_start_index(Y_INDEX):current_state%local_grid%local_domain_end_index(Y_INDEX), &
+        !$omp&    current_state%local_grid%local_domain_start_index(X_INDEX):current_state%local_grid%local_domain_end_index(X_INDEX)))
         call check(nf90_inq_varid(ncdf_id, "znCoarseDustnumber", variable_id))
         call check(nf90_get_var(ncdf_id, variable_id, current_state%znCoarseDustnumber%data( &
             current_state%local_grid%local_domain_start_index(Z_INDEX):current_state%local_grid%local_domain_end_index(Z_INDEX), &
@@ -3627,6 +3853,10 @@ contains
             current_state%local_grid%start(X_INDEX)], &
             count=[1, current_state%local_grid%size(Z_INDEX), current_state%local_grid%size(Y_INDEX), &
             current_state%local_grid%size(X_INDEX)]))
+        !$omp target update to(current_state%znCoarseDustnumber%data( &
+        !$omp&    current_state%local_grid%local_domain_start_index(Z_INDEX):current_state%local_grid%local_domain_end_index(Z_INDEX), &
+        !$omp&    current_state%local_grid%local_domain_start_index(Y_INDEX):current_state%local_grid%local_domain_end_index(Y_INDEX), &
+        !$omp&    current_state%local_grid%local_domain_start_index(X_INDEX):current_state%local_grid%local_domain_end_index(X_INDEX)))
       end if
     end if
     !else !(casim)
