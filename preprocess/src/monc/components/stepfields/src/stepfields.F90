@@ -107,6 +107,7 @@ contains
       !                     current_state%local_grid%size(Y_INDEX),  &
       !                     current_state%local_grid%size(X_INDEX)   )    )
       allocate(current_state%tend_3d_th_sf(alloc_z, alloc_y, alloc_x))
+      !$omp target enter data map(alloc: current_state%tend_3d_th_sf)
     endif
     if (l_tend_3d_qv) then
       !iqv= 1 !get_q_index(standard_q_names%VAPOUR, 'stepfields')
@@ -114,6 +115,7 @@ contains
       !                     current_state%local_grid%size(Y_INDEX),  &
       !                     current_state%local_grid%size(X_INDEX)   )    )
       allocate(current_state%tend_3d_qv_sf(alloc_z, alloc_y, alloc_x))
+      !$omp target enter data map(alloc: current_state%tend_3d_qv_sf)
     endif
     if (l_tend_3d_ql) then
       !iql= 2 !get_q_index(standard_q_names%CLOUD_LIQUID_MASS, 'stepfields')
@@ -121,6 +123,7 @@ contains
       !                     current_state%local_grid%size(Y_INDEX),  &
       !                     current_state%local_grid%size(X_INDEX)   )    )
       allocate(current_state%tend_3d_ql_sf(alloc_z, alloc_y, alloc_x))
+      !$omp target enter data map(alloc: current_state%tend_3d_ql_sf)
     endif
     if (l_tend_3d_qi) then
       !iqi= 3 !get_q_index(standard_q_names%ICE_MASS, 'stepfields')
@@ -128,6 +131,7 @@ contains
       !                     current_state%local_grid%size(Y_INDEX),  &
       !                     current_state%local_grid%size(X_INDEX)   )    )
       allocate(current_state%tend_3d_qi_sf(alloc_z, alloc_y, alloc_x))
+      !$omp target enter data map(alloc: current_state%tend_3d_qi_sf)
     endif
     if (l_tend_3d_qr) then
       !iqr= 4 !get_q_index(standard_q_names%RAIN_MASS, 'stepfields')
@@ -135,6 +139,7 @@ contains
       !                     current_state%local_grid%size(Y_INDEX),  &
       !                     current_state%local_grid%size(X_INDEX)   )    )
       allocate(current_state%tend_3d_qr_sf(alloc_z, alloc_y, alloc_x))
+      !$omp target enter data map(alloc: current_state%tend_3d_qr_sf)
     endif
     if (l_tend_3d_qs) then
       !iqs= 5 !get_q_index(standard_q_names%SNOW_MASS, 'stepfields')
@@ -142,6 +147,7 @@ contains
       !                     current_state%local_grid%size(Y_INDEX),  &
       !                     current_state%local_grid%size(X_INDEX)   )    )
       allocate(current_state%tend_3d_qs_sf(alloc_z, alloc_y, alloc_x))
+      !$omp target enter data map(alloc: current_state%tend_3d_qs_sf)
     endif
     if (l_tend_3d_qg) then
       !iqg= 6 !get_q_index(standard_q_names%GRAUPEL_MASS, 'stepfields')
@@ -149,46 +155,56 @@ contains
       !                     current_state%local_grid%size(Y_INDEX),  &
       !                     current_state%local_grid%size(X_INDEX)   )    )
       allocate(current_state%tend_3d_qg_sf(alloc_z, alloc_y, alloc_x))
+      !$omp target enter data map(alloc: current_state%tend_3d_qg_sf)
     endif
     if (l_tend_3d_tabs) then
       !allocate( current_state%tend_3d_tabs_sf(current_state%local_grid%size(Z_INDEX),  &
       !                       current_state%local_grid%size(Y_INDEX),  &
       !                       current_state%local_grid%size(X_INDEX)   )    )
       allocate(current_state%tend_3d_tabs_sf(alloc_z, alloc_y, alloc_x))
+      !$omp target enter data map(alloc: current_state%tend_3d_tabs_sf)
     endif
 
     ! Allocate profile tendency fields upon availability
     if (l_tend_pr_tot_th) then
       !allocate( current_state%tend_pr_tot_th_sf(current_state%local_grid%size(Z_INDEX)) )
       allocate(current_state%tend_pr_tot_th_sf(alloc_z))
+      !$omp target enter data map(alloc: current_state%tend_pr_tot_th_sf)
     endif
     if (l_tend_pr_tot_qv) then
       !allocate( current_state%tend_pr_tot_qv_sf(current_state%local_grid%size(Z_INDEX)) )
       allocate(current_state%tend_pr_tot_qv_sf(alloc_z))
+      !$omp target enter data map(alloc: current_state%tend_pr_tot_qv_sf)
     endif
     if (l_tend_pr_tot_ql) then
       !allocate( current_state%tend_pr_tot_ql_sf(current_state%local_grid%size(Z_INDEX)) )
       allocate(current_state%tend_pr_tot_ql_sf(alloc_z))
+      !$omp target enter data map(alloc: current_state%tend_pr_tot_ql_sf)
     endif
     if (l_tend_pr_tot_qi) then
       !allocate( current_state%tend_pr_tot_qi_sf(current_state%local_grid%size(Z_INDEX)) )
       allocate(current_state%tend_pr_tot_qi_sf(alloc_z))
+      !$omp target enter data map(alloc: current_state%tend_pr_tot_qi_sf)
     endif
     if (l_tend_pr_tot_qr) then
       !allocate( current_state%tend_pr_tot_qr_sf(current_state%local_grid%size(Z_INDEX)) )
       allocate(current_state%tend_pr_tot_qr_sf(alloc_z))
+      !$omp target enter data map(alloc: current_state%tend_pr_tot_qr_sf)
     endif
     if (l_tend_pr_tot_qs) then
       !allocate( current_state%tend_pr_tot_qs_sf(current_state%local_grid%size(Z_INDEX)) )
       allocate(current_state%tend_pr_tot_qs_sf(alloc_z))
+      !$omp target enter data map(alloc: current_state%tend_pr_tot_qs_sf)
     endif
     if (l_tend_pr_tot_qg) then
       !allocate( current_state%tend_pr_tot_qg_sf(current_state%local_grid%size(Z_INDEX)) )
       allocate(current_state%tend_pr_tot_qg_sf(alloc_z))
+      !$omp target enter data map(alloc: current_state%tend_pr_tot_qg_sf)
     endif
     if (l_tend_pr_tot_tabs) then
       !allocate( current_state%tend_pr_tot_tabs_sf(current_state%local_grid%size(Z_INDEX)) )
       allocate(current_state%tend_pr_tot_tabs_sf(alloc_z))
+      !$omp target enter data map(alloc: current_state%tend_pr_tot_tabs_sf)
     endif
 
   end subroutine initialisation_callback_stepfields

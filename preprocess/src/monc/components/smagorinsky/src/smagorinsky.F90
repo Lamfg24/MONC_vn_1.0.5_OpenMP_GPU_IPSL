@@ -94,6 +94,21 @@ contains
     ric=0.25_DEFAULT_PRECISION
     ricinv=1.0_DEFAULT_PRECISION/ric
 
+    !$omp target enter data map(to: eps)
+    !$omp target enter data map(to: repsh)
+    !$omp target enter data map(to: thcona)
+    !$omp target enter data map(to: thconb)
+    !$omp target enter data map(to: thconap1)
+    !$omp target enter data map(to: suba)
+    !$omp target enter data map(to: subb)
+    !$omp target enter data map(to: subc)
+    !$omp target enter data map(to: subg)
+    !$omp target enter data map(to: subh)
+    !$omp target enter data map(to: subr)
+    !$omp target enter data map(to: pr_n)
+    !$omp target enter data map(to: ric)
+    !$omp target enter data map(to: ricinv)
+
     if (current_state%use_viscosity_and_diffusion) then
       call init_halo_communication(current_state, get_single_field_per_halo_cell, &
            current_state%viscosity_halo_swap_state, 2, .true.)

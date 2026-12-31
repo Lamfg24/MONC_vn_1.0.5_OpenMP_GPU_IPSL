@@ -168,24 +168,28 @@ contains
       !                    current_state%local_grid%size(Y_INDEX),  &
       !                    current_state%local_grid%size(X_INDEX)   )    )
       allocate(current_state%tend_3d_u_pwad(alloc_z, alloc_y, alloc_x))
+      !$omp target enter data map(alloc: current_state%tend_3d_u_pwad)
     endif
     if (l_tend_3d_v) then
       !allocate( current_state%tend_3d_v_pwad(current_state%local_grid%size(Z_INDEX),  &
       !                    current_state%local_grid%size(Y_INDEX),  &
       !                    current_state%local_grid%size(X_INDEX)   )    )
       allocate(current_state%tend_3d_v_pwad(alloc_z, alloc_y, alloc_x))
+      !$omp target enter data map(alloc: current_state%tend_3d_v_pwad)
     endif
     if (l_tend_3d_w) then
       !allocate( current_state%tend_3d_w_pwad(current_state%local_grid%size(Z_INDEX),  &
       !                    current_state%local_grid%size(Y_INDEX),  &
       !                    current_state%local_grid%size(X_INDEX)   )    )
       allocate(current_state%tend_3d_w_pwad(alloc_z, alloc_y, alloc_x))
+      !$omp target enter data map(alloc: current_state%tend_3d_w_pwad)
     endif
     if (l_tend_3d_th) then
       !allocate( current_state%tend_3d_th_pwad(current_state%local_grid%size(Z_INDEX),  &
       !                     current_state%local_grid%size(Y_INDEX),  &
       !                     current_state%local_grid%size(X_INDEX)   )    )
       allocate(current_state%tend_3d_th_pwad(alloc_z, alloc_y, alloc_x))
+      !$omp target enter data map(alloc: current_state%tend_3d_th_pwad)
     endif
     if (l_tend_3d_qv) then
       !iqv=get_q_index(standard_q_names%VAPOUR, 'pw_advection')
@@ -193,6 +197,7 @@ contains
       !                     current_state%local_grid%size(Y_INDEX),  &
       !                     current_state%local_grid%size(X_INDEX)   )    )
       allocate(current_state%tend_3d_qv_pwad(alloc_z, alloc_y, alloc_x))
+      !$omp target enter data map(alloc: current_state%tend_3d_qv_pwad)
     endif
     if (l_tend_3d_ql) then
       !iql=get_q_index(standard_q_names%CLOUD_LIQUID_MASS, 'pw_advection')
@@ -200,6 +205,7 @@ contains
       !                     current_state%local_grid%size(Y_INDEX),  &
       !                     current_state%local_grid%size(X_INDEX)   )    )
       allocate(current_state%tend_3d_ql_pwad(alloc_z, alloc_y, alloc_x))
+      !$omp target enter data map(alloc: current_state%tend_3d_ql_pwad)
     endif
     if (l_tend_3d_qi) then
       !iqi=get_q_index(standard_q_names%ICE_MASS, 'pw_advection')
@@ -207,6 +213,7 @@ contains
       !                     current_state%local_grid%size(Y_INDEX),  &
       !                     current_state%local_grid%size(X_INDEX)   )    )
       allocate(current_state%tend_3d_qi_pwad(alloc_z, alloc_y, alloc_x))
+      !$omp target enter data map(alloc: current_state%tend_3d_qi_pwad)
     endif
     if (l_tend_3d_qr) then
       !iqr=get_q_index(standard_q_names%RAIN_MASS, 'pw_advection')
@@ -214,6 +221,7 @@ contains
       !                     current_state%local_grid%size(Y_INDEX),  &
       !                     current_state%local_grid%size(X_INDEX)   )    )
       allocate(current_state%tend_3d_qr_pwad(alloc_z, alloc_y, alloc_x))
+      !$omp target enter data map(alloc: current_state%tend_3d_qr_pwad)
     endif
     if (l_tend_3d_qs) then
       !iqs=get_q_index(standard_q_names%SNOW_MASS, 'pw_advection')
@@ -221,6 +229,7 @@ contains
       !                     current_state%local_grid%size(Y_INDEX),  &
       !                     current_state%local_grid%size(X_INDEX)   )    )
       allocate(current_state%tend_3d_qs_pwad(alloc_z, alloc_y, alloc_x))
+       !$omp target enter data map(alloc: current_state%tend_3d_qs_pwad)
     endif
     if (l_tend_3d_qg) then
       !iqg=get_q_index(standard_q_names%GRAUPEL_MASS, 'pw_advection')
@@ -228,58 +237,71 @@ contains
       !                     current_state%local_grid%size(Y_INDEX),  &
       !                     current_state%local_grid%size(X_INDEX)   )    )
       allocate(current_state%tend_3d_qg_pwad(alloc_z, alloc_y, alloc_x))
+      !$omp target enter data map(alloc: current_state%tend_3d_qg_pwad)
     endif
     if (l_tend_3d_tabs) then
       !allocate( current_state%tend_3d_tabs_pwad(current_state%local_grid%size(Z_INDEX),  &
       !                       current_state%local_grid%size(Y_INDEX),  &
       !                       current_state%local_grid%size(X_INDEX)   )    )
       allocate(current_state%tend_3d_tabs_pwad(alloc_z, alloc_y, alloc_x))
+      !$omp target enter data map(alloc: current_state%tend_3d_tabs_pwad)
     endif
 
     ! Allocate profile tendency fields upon availability
     if (l_tend_pr_tot_u) then
       !allocate( current_state%tend_pr_tot_u_pwad(current_state%local_grid%size(Z_INDEX)) )
       allocate(current_state%tend_pr_tot_u_pwad(alloc_z))
+      !$omp target enter data map(alloc: current_state%tend_pr_tot_u_pwad)
     endif
     if (l_tend_pr_tot_v) then
       !allocate( current_state%tend_pr_tot_v_pwad(current_state%local_grid%size(Z_INDEX)) )
       allocate(current_state%tend_pr_tot_v_pwad(alloc_z))
+      !$omp target enter data map(alloc: current_state%tend_pr_tot_v_pwad)
     endif
     if (l_tend_pr_tot_w) then
       !allocate( current_state%tend_pr_tot_w_pwad(current_state%local_grid%size(Z_INDEX)) )
       allocate(current_state%tend_pr_tot_w_pwad(alloc_z))
+      !$omp target enter data map(alloc: current_state%tend_pr_tot_w_pwad)
     endif
     if (l_tend_pr_tot_th) then
       !allocate( current_state%tend_pr_tot_th_pwad(current_state%local_grid%size(Z_INDEX)) )
       allocate(current_state%tend_pr_tot_th_pwad(alloc_z))
+      !$omp target enter data map(alloc: current_state%tend_pr_tot_th_pwad)
     endif
     if (l_tend_pr_tot_qv) then
       !allocate( current_state%tend_pr_tot_qv_pwad(current_state%local_grid%size(Z_INDEX)) )
       allocate(current_state%tend_pr_tot_qv_pwad(alloc_z))
+      !$omp target enter data map(alloc: current_state%tend_pr_tot_qv_pwad)
     endif
     if (l_tend_pr_tot_ql) then
       !allocate( current_state%tend_pr_tot_ql_pwad(current_state%local_grid%size(Z_INDEX)) )
       allocate(current_state%tend_pr_tot_ql_pwad(alloc_z))
+      !$omp target enter data map(alloc: current_state%tend_pr_tot_ql_pwad)
     endif
     if (l_tend_pr_tot_qi) then
       !allocate( current_state%tend_pr_tot_qi_pwad(current_state%local_grid%size(Z_INDEX)) )
       allocate(current_state%tend_pr_tot_qi_pwad(alloc_z))
+      !$omp target enter data map(alloc: current_state%tend_pr_tot_qi_pwad)
     endif
     if (l_tend_pr_tot_qr) then
       !allocate( current_state%tend_pr_tot_qr_pwad(current_state%local_grid%size(Z_INDEX)) )
       allocate(current_state%tend_pr_tot_qr_pwad(alloc_z))
+      !$omp target enter data map(alloc: current_state%tend_pr_tot_qr_pwad)
     endif
     if (l_tend_pr_tot_qs) then
       !allocate( current_state%tend_pr_tot_qs_pwad(current_state%local_grid%size(Z_INDEX)) )
       allocate(current_state%tend_pr_tot_qs_pwad(alloc_z))
+      !$omp target enter data map(alloc: current_state%tend_pr_tot_qs_pwad)
     endif
     if (l_tend_pr_tot_qg) then
       !allocate( current_state%tend_pr_tot_qg_pwad(current_state%local_grid%size(Z_INDEX)) )
       allocate(current_state%tend_pr_tot_qg_pwad(alloc_z))
+      !$omp target enter data map(alloc: current_state%tend_pr_tot_qg_pwad)
     endif
     if (l_tend_pr_tot_tabs) then
       !allocate( current_state%tend_pr_tot_tabs_pwad(current_state%local_grid%size(Z_INDEX)) )
       allocate(current_state%tend_pr_tot_tabs_pwad(alloc_z))
+      !$omp target enter data map(alloc: current_state%tend_pr_tot_tabs_pwad)
     endif
 
   end subroutine initialisation_callback_pwadvection

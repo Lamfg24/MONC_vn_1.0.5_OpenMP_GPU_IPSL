@@ -84,62 +84,74 @@ contains
       !                     current_state%local_grid%size(Y_INDEX),  &
       !                     current_state%local_grid%size(X_INDEX)   )    )
       allocate(current_state%tendp_3d_u_pt(alloc_z, alloc_y, alloc_x))
+      !$omp target enter data map(alloc: current_state%tendp_3d_u_pt)
     endif
     if (l_tendp_3d_v) then
       !allocate( current_state%tendp_3d_v_pt(current_state%local_grid%size(Z_INDEX),  &
       !                     current_state%local_grid%size(Y_INDEX),  &
       !                     current_state%local_grid%size(X_INDEX)   )    )
       allocate(current_state%tendp_3d_v_pt(alloc_z, alloc_y, alloc_x))
+      !$omp target enter data map(alloc: current_state%tendp_3d_v_pt)
     endif
     if (l_tendp_3d_w) then
       !allocate( current_state%tendp_3d_w_pt(current_state%local_grid%size(Z_INDEX),  &
       !                     current_state%local_grid%size(Y_INDEX),  &
       !                     current_state%local_grid%size(X_INDEX)   )    )
       allocate(current_state%tendp_3d_w_pt(alloc_z, alloc_y, alloc_x))
+      !$omp target enter data map(alloc: current_state%tendp_3d_w_pt)
     endif
     if (l_tend_3d_u) then
       !allocate( current_state%tend_3d_u_pt(current_state%local_grid%size(Z_INDEX),  &
       !                    current_state%local_grid%size(Y_INDEX),  &
       !                    current_state%local_grid%size(X_INDEX)   )    )
       allocate(current_state%tend_3d_u_pt(alloc_z, alloc_y, alloc_x))
+      !$omp target enter data map(alloc: current_state%tend_3d_u_pt)
     endif
     if (l_tend_3d_v) then
       !allocate( current_state%tend_3d_v_pt(current_state%local_grid%size(Z_INDEX),  &
       !                    current_state%local_grid%size(Y_INDEX),  &
       !                    current_state%local_grid%size(X_INDEX)   )    )
       allocate(current_state%tend_3d_v_pt(alloc_z, alloc_y, alloc_x))
+      !$omp target enter data map(alloc: current_state%tend_3d_v_pt)
     endif
     if (l_tend_3d_w) then
       !allocate( current_state%tend_3d_w_pt(current_state%local_grid%size(Z_INDEX),  &
       !                    current_state%local_grid%size(Y_INDEX),  &
       !                    current_state%local_grid%size(X_INDEX)   )    )
       allocate(current_state%tend_3d_w_pt(alloc_z, alloc_y, alloc_x))
+      !$omp target enter data map(alloc: current_state%tend_3d_w_pt)
     endif
 
     ! Allocate profile tendency fields upon availability
     if (l_tendp_pr_tot_u) then
       !allocate( current_state%tendp_pr_tot_u_pt(current_state%local_grid%size(Z_INDEX)) )
       allocate(current_state%tendp_pr_tot_u_pt(alloc_z))
+      !$omp target enter data map(alloc: current_state%tendp_pr_tot_u_pt)
     endif
     if (l_tendp_pr_tot_v) then
       !allocate( current_state%tendp_pr_tot_v_pt(current_state%local_grid%size(Z_INDEX)) )
       allocate(current_state%tendp_pr_tot_v_pt(alloc_z))
+      !$omp target enter data map(alloc: current_state%tendp_pr_tot_v_pt)
     endif
     if (l_tendp_pr_tot_w) then
       !allocate( current_state%tendp_pr_tot_w_pt(current_state%local_grid%size(Z_INDEX)) )
       allocate(current_state%tendp_pr_tot_w_pt(alloc_z))
+      !$omp target enter data map(alloc: current_state%tendp_pr_tot_w_pt)
     endif
     if (l_tend_pr_tot_u) then
       !allocate( current_state%tend_pr_tot_u_pt(current_state%local_grid%size(Z_INDEX)) )
       allocate(current_state%tend_pr_tot_u_pt(alloc_z))
+      !$omp target enter data map(alloc: current_state%tend_pr_tot_u_pt)
     endif
     if (l_tend_pr_tot_v) then
       !allocate( current_state%tend_pr_tot_v_pt(current_state%local_grid%size(Z_INDEX)) )
       allocate(current_state%tend_pr_tot_v_pt(alloc_z))
+      !$omp target enter data map(alloc: current_state%tend_pr_tot_v_pt)
     endif
     if (l_tend_pr_tot_w) then
       !allocate( current_state%tend_pr_tot_w_pt(current_state%local_grid%size(Z_INDEX)) )
       allocate(current_state%tend_pr_tot_w_pt(alloc_z))
+      !$omp target enter data map(alloc: current_state%tend_pr_tot_w_pt)
     endif
 
   end subroutine initialisation_callback_pstep

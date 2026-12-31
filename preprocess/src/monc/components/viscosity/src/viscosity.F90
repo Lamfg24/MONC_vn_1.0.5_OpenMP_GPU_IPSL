@@ -71,32 +71,38 @@ contains
       !                    current_state%local_grid%size(Y_INDEX),  &
       !                    current_state%local_grid%size(X_INDEX)   )    )
       allocate(current_state%tend_3d_u_visc(z_size, y_size, x_size))
+      !$omp target enter data map(alloc: current_state%tend_3d_u_visc)
     endif
     if (l_tend_3d_v) then
       !allocate( current_state%tend_3d_v_visc(current_state%local_grid%size(Z_INDEX),  &
       !                    current_state%local_grid%size(Y_INDEX),  &
       !                    current_state%local_grid%size(X_INDEX)   )    )
       allocate(current_state%tend_3d_v_visc(z_size, y_size, x_size))
+      !$omp target enter data map(alloc: current_state%tend_3d_v_visc)
     endif
     if (l_tend_3d_w) then
       !allocate( current_state%tend_3d_w_visc(current_state%local_grid%size(Z_INDEX),  &
       !                    current_state%local_grid%size(Y_INDEX),  &
       !                    current_state%local_grid%size(X_INDEX)   )    )
       allocate(current_state%tend_3d_w_visc(z_size, y_size, x_size))
+      !$omp target enter data map(alloc: current_state%tend_3d_w_visc)
     endif
 
     ! Allocate profile tendency fields upon availability
     if (l_tend_pr_tot_u) then
       !allocate( current_state%tend_pr_tot_u_visc(current_state%local_grid%size(Z_INDEX)) )
       allocate(current_state%tend_pr_tot_u_visc(z_size))
+      !$omp target enter data map(alloc: current_state%tend_pr_tot_u_visc)
     endif
     if (l_tend_pr_tot_v) then
       !allocate( current_state%tend_pr_tot_v_visc(current_state%local_grid%size(Z_INDEX)) )
       allocate(current_state%tend_pr_tot_v_visc(z_size))
+      !$omp target enter data map(alloc: current_state%tend_pr_tot_v_visc)
     endif
     if (l_tend_pr_tot_w) then
       !allocate( current_state%tend_pr_tot_w_visc(current_state%local_grid%size(Z_INDEX)) )
       allocate(current_state%tend_pr_tot_w_visc(z_size))
+      !$omp target enter data map(alloc: current_state%tend_pr_tot_w_visc)
     endif
 
   end subroutine initialisation_callback_viscosity

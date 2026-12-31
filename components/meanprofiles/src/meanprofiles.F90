@@ -42,11 +42,17 @@ contains
     bar_fields=0
 
     rnhpts=1.0_DEFAULT_PRECISION/real(current_state%global_grid%size(X_INDEX)*current_state%global_grid%size(Y_INDEX))
+    !$omp target enter data map(to: rnhpts)
 
     start_x=current_state%local_grid%local_domain_start_index(X_INDEX)
     end_x=current_state%local_grid%local_domain_end_index(X_INDEX)
     start_y=current_state%local_grid%local_domain_start_index(Y_INDEX)
     end_y=current_state%local_grid%local_domain_end_index(Y_INDEX)
+
+    !$omp target enter data map(to: start_x)
+    !$omp target enter data map(to: end_x)
+    !$omp target enter data map(to: start_y)
+    !$omp target enter data map(to: end_y)
 
 #ifdef U_ACTIVE
     if (.not. current_state%continuation_run) then
@@ -696,7 +702,9 @@ contains
       end if
       bar_fields=bar_fields+2
     end if
+    !$omp target enter data map(to: bar_fields)
     allocate(bartmp(current_state%local_grid%size(Z_INDEX), bar_fields))
+    !$omp target enter data map(alloc: bartmp)
 
 
     ! Immersed boundary
