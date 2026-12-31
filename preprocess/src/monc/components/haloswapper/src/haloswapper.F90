@@ -56,8 +56,6 @@ contains
         halo_depth = intnum
       end if
     end do
-    call init_halo_communication(current_state, get_fields_per_halo_cell, halo_swap_state, &
-         halo_depth, .true.)
   end subroutine initialisation_callback_haloswapper
 
   !> Timestep callback hook which performs the halo swapping for each prognostic field
@@ -67,11 +65,6 @@ contains
   !! @param current_state The current model state_mod
   subroutine timestep_callback_haloswapper(current_state)
     type(model_state_type), target, intent(inout) :: current_state
-    call blocking_halo_swap(current_state, halo_swap_state, copy_fields_to_halo_buffer, &
-         perform_local_data_copy_for_all_prognostics, copy_halo_buffer_to_field, &
-         copy_corners_to_halo_buffer, copy_halo_buffer_to_corners)
-    call display_debugging_info_if_needed(halo_swap_state%number_distinct_neighbours, &
-         halo_swap_state%fields_per_cell, current_state%parallel%my_rank)
   end subroutine timestep_callback_haloswapper
   
   !> The finalisation callback hook which will clean up and free the memory associated with the 
@@ -79,7 +72,6 @@ contains
   !! @param current_state The current model state
   subroutine finalisation_callback_haloswapper(current_state)
     type(model_state_type), target, intent(inout) :: current_state
-    call finalise_halo_communication(halo_swap_state)
   end subroutine finalisation_callback_haloswapper
 
   !> Copies the halo buffer to halo location in a corner for a halo cell/column and corner 

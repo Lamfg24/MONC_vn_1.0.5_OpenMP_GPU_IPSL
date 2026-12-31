@@ -246,8 +246,10 @@ contains
     do j=current_state%local_grid%local_domain_start_index(Y_INDEX), current_state%local_grid%local_domain_end_index(Y_INDEX)
       do k=2,current_state%local_grid%size(Z_INDEX)
 #ifdef U_ACTIVE
+#ifdef HORIZONTAL_MPI_ACTIVE
         current_state%p%data(k,j,x_halo_size+1)=current_state%p%data(k,j,x_halo_size+1)-&
                current_state%psrce_recv_buffer_x(k-1,j-x_halo_size)
+#endif
 #endif
 #ifdef V_ACTIVE
         if (j .gt. y_halo_size+1) current_state%p%data(k, j, x_halo_size+1)=current_state%p%data(k, j, x_halo_size+1)-&
@@ -257,12 +259,14 @@ contains
     end do
       
 #ifdef V_ACTIVE
+#ifdef HORIZONTAL_MPI_ACTIVE
     do i=current_state%local_grid%local_domain_start_index(X_INDEX), current_state%local_grid%local_domain_end_index(X_INDEX)
       do k=2,current_state%local_grid%size(Z_INDEX)
         current_state%p%data(k,y_halo_size+1,i)=current_state%p%data(k,y_halo_size+1,i)-&
              current_state%psrce_recv_buffer_y(k-1,i-y_halo_size)
       end do
     end do
+#endif
 #endif
 
 #ifdef HORIZONTAL_MPI_ACTIVE

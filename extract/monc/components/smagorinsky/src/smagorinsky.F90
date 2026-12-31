@@ -157,6 +157,7 @@ contains
         end do
       end if
     end if
+#ifdef HORIZONTAL_MPI_ACTIVE
     if (current_state%last_timestep_column) then
       ! need to ensure not already in progress
       call initiate_nonblocking_halo_swap(current_state, current_state%diffusion_halo_swap_state, &
@@ -164,6 +165,7 @@ contains
       call initiate_nonblocking_halo_swap(current_state, current_state%viscosity_halo_swap_state, &
            copy_vis_to_halo_buffer, copy_vis_corners_to_halo_buffer)
     end if
+#endif
   end subroutine timestep_callback_smagorinsky
 
   !> Called when the model is finishing up, will finalise the halo communications represented by the state
@@ -171,8 +173,10 @@ contains
   subroutine finalisation_callback_smagorinsky(current_state)
     type(model_state_type), target, intent(inout) :: current_state
 
+#ifdef HORIZONTAL_MPI_ACTIVE
     call finalise_halo_communication(current_state%viscosity_halo_swap_state)
     call finalise_halo_communication(current_state%diffusion_halo_swap_state)
+#endif
   end subroutine finalisation_callback_smagorinsky
 
   !> Update viscous number based upon the viscosity and diffusivity coefficients

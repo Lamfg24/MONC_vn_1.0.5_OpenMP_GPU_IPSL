@@ -109,12 +109,6 @@ contains
     !$omp target enter data map(to: ric)
     !$omp target enter data map(to: ricinv)
 
-    if (current_state%use_viscosity_and_diffusion) then
-      call init_halo_communication(current_state, get_single_field_per_halo_cell, &
-           current_state%viscosity_halo_swap_state, 2, .true.)
-      call init_halo_communication(current_state, get_single_field_per_halo_cell, &
-           current_state%diffusion_halo_swap_state, 2, .true.)
-    end if
 
     if (.not. current_state%passive_q) then 
        iqv = 1!get_q_index(standard_q_names%VAPOUR, 'smagorinsky')
@@ -164,13 +158,6 @@ contains
         end do
       end if
     end if
-    if (current_state%last_timestep_column) then
-      ! need to ensure not already in progress
-      call initiate_nonblocking_halo_swap(current_state, current_state%diffusion_halo_swap_state, &
-           copy_diff_to_halo_buffer, copy_diff_corners_to_halo_buffer)
-      call initiate_nonblocking_halo_swap(current_state, current_state%viscosity_halo_swap_state, &
-           copy_vis_to_halo_buffer, copy_vis_corners_to_halo_buffer)
-    end if
   end subroutine timestep_callback_smagorinsky
 
   !> Called when the model is finishing up, will finalise the halo communications represented by the state
@@ -178,8 +165,6 @@ contains
   subroutine finalisation_callback_smagorinsky(current_state)
     type(model_state_type), target, intent(inout) :: current_state
 
-    call finalise_halo_communication(current_state%viscosity_halo_swap_state)
-    call finalise_halo_communication(current_state%diffusion_halo_swap_state)
   end subroutine finalisation_callback_smagorinsky
 
   !> Update viscous number based upon the viscosity and diffusivity coefficients

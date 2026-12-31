@@ -82,7 +82,6 @@ contains
 
     fourier_space_sizes=initialise_pencil_fft(current_state, my_y_start, my_x_start)
 
-    call init_halo_communication(current_state, get_single_field_per_halo_cell, halo_swap_state, 1, .false.)
 
     allocate(pt(fourier_space_sizes(Z_INDEX), fourier_space_sizes(Y_INDEX), fourier_space_sizes(X_INDEX)))
 
@@ -107,10 +106,6 @@ contains
     !$omp target enter data map(to: cos_x)
     !$omp target enter data map(to: cos_y)
 
-    current_state%psrce_x_hs_send_request=MPI_REQUEST_NULL
-    current_state%psrce_y_hs_send_request=MPI_REQUEST_NULL
-    current_state%psrce_x_hs_recv_request=MPI_REQUEST_NULL
-    current_state%psrce_y_hs_recv_request=MPI_REQUEST_NULL
 
     ! filter for immersed boundary
     filter_enabled=.false.
@@ -199,8 +194,6 @@ contains
 
 
 
-    call blocking_halo_swap(current_state, halo_swap_state, copy_p_to_halo_buffer, &
-         perform_local_data_copy_for_p, copy_halo_buffer_to_p)
     
   end subroutine timestep_callback_fftsolver
 
@@ -226,29 +219,15 @@ contains
 
     integer :: ierr, combined_handles(2), i, j, k
 
-    combined_handles(1)=current_state%psrce_x_hs_recv_request
-    combined_handles(2)=current_state%psrce_y_hs_recv_request
-    call mpi_waitall(2, combined_handles, MPI_STATUSES_IGNORE, ierr)
 
     do j=current_state%local_grid%local_domain_start_index(Y_INDEX), current_state%local_grid%local_domain_end_index(Y_INDEX)
       do k=2,current_state%local_grid%size(Z_INDEX)
-        current_state%p%data(k,j,x_halo_size+1)=current_state%p%data(k,j,x_halo_size+1)-&
-               current_state%psrce_recv_buffer_x(k-1,j-x_halo_size)
         if (j .gt. y_halo_size+1) current_state%p%data(k, j, x_halo_size+1)=current_state%p%data(k, j, x_halo_size+1)-&
              current_state%global_grid%configuration%horizontal%cy * current_state%sv%data(k, j-1, x_halo_size+1)
       end do
     end do
       
-    do i=current_state%local_grid%local_domain_start_index(X_INDEX), current_state%local_grid%local_domain_end_index(X_INDEX)
-      do k=2,current_state%local_grid%size(Z_INDEX)
-        current_state%p%data(k,y_halo_size+1,i)=current_state%p%data(k,y_halo_size+1,i)-&
-             current_state%psrce_recv_buffer_y(k-1,i-y_halo_size)
-      end do
-    end do
 
-    combined_handles(1)=current_state%psrce_x_hs_send_request
-    combined_handles(2)=current_state%psrce_y_hs_send_request
-    call mpi_waitall(2, combined_handles, MPI_STATUSES_IGNORE, ierr)
   end subroutine complete_psrce_calculation 
   
   !> The tridiagonal solver which runs in Fourier space on the pressure terms. Note that because we are going

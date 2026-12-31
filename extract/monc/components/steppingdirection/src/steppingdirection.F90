@@ -34,9 +34,13 @@ contains
   subroutine timestep_callback_steppingdirection(current_state)
     type(model_state_type), target, intent(inout) :: current_state
     
-    current_state%field_stepping = CENTRED_STEPPING
+    !$omp target
+      current_state%field_stepping = CENTRED_STEPPING
+    !$omp end target
     if (current_state%timestep .eq. current_state%start_timestep) then
-      current_state%field_stepping = FORWARD_STEPPING
+      !$omp target
+        current_state%field_stepping = FORWARD_STEPPING
+      !$omp end target
       if (current_state%reconfig_run) current_state%field_stepping = CENTRED_STEPPING
     end if
   end subroutine timestep_callback_steppingdirection

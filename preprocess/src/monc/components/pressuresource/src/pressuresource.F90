@@ -48,14 +48,6 @@ contains
       end if
     end do
 
-    allocate(send_buffer_x(current_state%local_grid%size(Z_INDEX)-1, current_state%local_grid%size(Y_INDEX)), &
-         current_state%psrce_recv_buffer_x(current_state%local_grid%size(Z_INDEX)-1, current_state%local_grid%size(Y_INDEX)))
-    allocate(send_buffer_y(current_state%local_grid%size(Z_INDEX)-1, current_state%local_grid%size(X_INDEX)), &
-         current_state%psrce_recv_buffer_y(current_state%local_grid%size(Z_INDEX)-1, current_state%local_grid%size(X_INDEX)))
-    current_state%psrce_x_hs_send_request=MPI_REQUEST_NULL
-    current_state%psrce_y_hs_send_request=MPI_REQUEST_NULL
-    current_state%psrce_x_hs_recv_request=MPI_REQUEST_NULL
-    current_state%psrce_y_hs_recv_request=MPI_REQUEST_NULL
   end subroutine initialisation_callback_pressuresource
 
   !> The timestep callback will update the values of P for each column
@@ -63,11 +55,9 @@ contains
   subroutine timestep_callback_pressuresource(current_state)
     type(model_state_type), target, intent(inout) :: current_state
 
-    if (current_state%first_timestep_column) call register_neighbouring_pressure_data_recv(current_state)
 
     if (.not. current_state%halo_column) call calculate_psrce(current_state)
 
-    if (current_state%last_timestep_column) call send_neighbouring_pressure_data(current_state)
   end subroutine timestep_callback_pressuresource
 
   !> Frees up the allocated buffers (if such were allocated)
@@ -75,10 +65,6 @@ contains
   subroutine finalisation_callback(current_state)
     type(model_state_type), target, intent(inout) :: current_state
 
-    if (allocated(send_buffer_x)) deallocate(send_buffer_x)
-    if (allocated(current_state%psrce_recv_buffer_x)) deallocate(current_state%psrce_recv_buffer_x)
-    if (allocated(send_buffer_y)) deallocate(send_buffer_y)
-    if (allocated(current_state%psrce_recv_buffer_y)) deallocate(current_state%psrce_recv_buffer_y)
   end subroutine finalisation_callback      
 
   !> Combines the source fields with the pressure values. For U and V, if this is on the low boundary then delay dealing with the
@@ -126,19 +112,11 @@ contains
                current_state%global_grid%configuration%horizontal%cx * current_state%su%data(k, local_y, local_x-1)
           end if
         end if
-        if (last_x) then
-          send_buffer_x(k-1, corrected_y)=&
-               current_state%global_grid%configuration%horizontal%cx * current_state%su%data(k, local_y, local_x)
-        end if
         if (local_y .gt. 3 .and. local_x .gt. 3) then
           if (current_state%immersed%indic_s(k,local_y,local_x).eq.0)then
             current_state%p%data(k, local_y, local_x)=current_state%p%data(k, local_y, local_x)-&
                current_state%global_grid%configuration%horizontal%cy * current_state%sv%data(k, local_y-1, local_x)
           end if
-        end if
-        if (last_y) then
-          send_buffer_y(k-1, corrected_x)=&
-               current_state%global_grid%configuration%horizontal%cy * current_state%sv%data(k, local_y, local_x)
         end if
       end do
       end if
@@ -157,17 +135,9 @@ contains
           current_state%p%data(k, local_y, local_x)=current_state%p%data(k, local_y, local_x)-&
                current_state%global_grid%configuration%horizontal%cx * current_state%su%data(k, local_y, local_x-1)
         end if
-        if (last_x) then
-          send_buffer_x(k-1, corrected_y)=&
-               current_state%global_grid%configuration%horizontal%cx * current_state%su%data(k, local_y, local_x)
-        end if
         if (local_y .gt. 3 .and. local_x .gt. 3) then
           current_state%p%data(k, local_y, local_x)=current_state%p%data(k, local_y, local_x)-&
                current_state%global_grid%configuration%horizontal%cy * current_state%sv%data(k, local_y-1, local_x)
-        end if
-        if (last_y) then
-          send_buffer_y(k-1, corrected_x)=&
-               current_state%global_grid%configuration%horizontal%cy * current_state%sv%data(k, local_y, local_x)
         end if
 
       end do
