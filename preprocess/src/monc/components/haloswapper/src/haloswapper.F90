@@ -79,7 +79,6 @@ contains
   !! @param current_state The current model state
   subroutine finalisation_callback_haloswapper(current_state)
     type(model_state_type), target, intent(inout) :: current_state
-
     call finalise_halo_communication(halo_swap_state)
   end subroutine finalisation_callback_haloswapper
 

@@ -64,7 +64,9 @@ contains
     type(model_state_type), target, intent(inout) :: current_state
 
     if (current_state%first_timestep_column) call register_neighbouring_pressure_data_recv(current_state)
+
     if (.not. current_state%halo_column) call calculate_psrce(current_state)
+
     if (current_state%last_timestep_column) call send_neighbouring_pressure_data(current_state)
   end subroutine timestep_callback_pressuresource
 
@@ -124,7 +126,6 @@ contains
                current_state%global_grid%configuration%horizontal%cx * current_state%su%data(k, local_y, local_x-1)
           end if
         end if
-
         if (last_x) then
           send_buffer_x(k-1, corrected_y)=&
                current_state%global_grid%configuration%horizontal%cx * current_state%su%data(k, local_y, local_x)
@@ -156,7 +157,6 @@ contains
           current_state%p%data(k, local_y, local_x)=current_state%p%data(k, local_y, local_x)-&
                current_state%global_grid%configuration%horizontal%cx * current_state%su%data(k, local_y, local_x-1)
         end if
-
         if (last_x) then
           send_buffer_x(k-1, corrected_y)=&
                current_state%global_grid%configuration%horizontal%cx * current_state%su%data(k, local_y, local_x)

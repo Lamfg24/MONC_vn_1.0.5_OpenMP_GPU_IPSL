@@ -39,6 +39,7 @@ contains
       end if
     end do
 
+#ifdef HORIZONTAL_MPI_ACTIVE
 #ifdef U_ACTIVE
     allocate(send_buffer_x(current_state%local_grid%size(Z_INDEX)-1, current_state%local_grid%size(Y_INDEX)), &
          current_state%psrce_recv_buffer_x(current_state%local_grid%size(Z_INDEX)-1, current_state%local_grid%size(Y_INDEX)))
@@ -51,6 +52,7 @@ contains
     current_state%psrce_y_hs_send_request=MPI_REQUEST_NULL
     current_state%psrce_x_hs_recv_request=MPI_REQUEST_NULL
     current_state%psrce_y_hs_recv_request=MPI_REQUEST_NULL
+#endif
   end subroutine initialisation_callback_pressuresource
 
   !> The timestep callback will update the values of P for each column
@@ -58,9 +60,15 @@ contains
   subroutine timestep_callback_pressuresource(current_state)
     type(model_state_type), target, intent(inout) :: current_state
 
+#ifdef HORIZONTAL_MPI_ACTIVE
     if (current_state%first_timestep_column) call register_neighbouring_pressure_data_recv(current_state)
+#endif
+
     if (.not. current_state%halo_column) call calculate_psrce(current_state)
+
+#ifdef HORIZONTAL_MPI_ACTIVE
     if (current_state%last_timestep_column) call send_neighbouring_pressure_data(current_state)
+#endif
   end subroutine timestep_callback_pressuresource
 
   !> Frees up the allocated buffers (if such were allocated)
@@ -68,10 +76,12 @@ contains
   subroutine finalisation_callback(current_state)
     type(model_state_type), target, intent(inout) :: current_state
 
+#ifdef HORIZONTAL_MPI_ACTIVE
     if (allocated(send_buffer_x)) deallocate(send_buffer_x)
     if (allocated(current_state%psrce_recv_buffer_x)) deallocate(current_state%psrce_recv_buffer_x)
     if (allocated(send_buffer_y)) deallocate(send_buffer_y)
     if (allocated(current_state%psrce_recv_buffer_y)) deallocate(current_state%psrce_recv_buffer_y)
+#endif
   end subroutine finalisation_callback      
 
   !> Combines the source fields with the pressure values. For U and V, if this is on the low boundary then delay dealing with the
@@ -126,11 +136,12 @@ contains
                current_state%global_grid%configuration%horizontal%cx * current_state%su%data(k, local_y, local_x-1)
           end if
         end if
-
+#ifdef HORIZONTAL_MPI_ACTIVE
         if (last_x) then
           send_buffer_x(k-1, corrected_y)=&
                current_state%global_grid%configuration%horizontal%cx * current_state%su%data(k, local_y, local_x)
         end if
+#endif
 #endif
 #ifdef V_ACTIVE
         if (local_y .gt. 3 .and. local_x .gt. 3) then
@@ -139,10 +150,12 @@ contains
                current_state%global_grid%configuration%horizontal%cy * current_state%sv%data(k, local_y-1, local_x)
           end if
         end if
+#ifdef HORIZONTAL_MPI_ACTIVE
         if (last_y) then
           send_buffer_y(k-1, corrected_x)=&
                current_state%global_grid%configuration%horizontal%cy * current_state%sv%data(k, local_y, local_x)
         end if
+#endif
 #endif
       end do
       end if
@@ -168,21 +181,24 @@ contains
           current_state%p%data(k, local_y, local_x)=current_state%p%data(k, local_y, local_x)-&
                current_state%global_grid%configuration%horizontal%cx * current_state%su%data(k, local_y, local_x-1)
         end if
-
+#ifdef HORIZONTAL_MPI_ACTIVE
         if (last_x) then
           send_buffer_x(k-1, corrected_y)=&
                current_state%global_grid%configuration%horizontal%cx * current_state%su%data(k, local_y, local_x)
         end if
+#endif
 #endif
 #ifdef V_ACTIVE
         if (local_y .gt. 3 .and. local_x .gt. 3) then
           current_state%p%data(k, local_y, local_x)=current_state%p%data(k, local_y, local_x)-&
                current_state%global_grid%configuration%horizontal%cy * current_state%sv%data(k, local_y-1, local_x)
         end if
+#ifdef HORIZONTAL_MPI_ACTIVE
         if (last_y) then
           send_buffer_y(k-1, corrected_x)=&
                current_state%global_grid%configuration%horizontal%cy * current_state%sv%data(k, local_y, local_x)
         end if
+#endif
 #endif
 
       end do

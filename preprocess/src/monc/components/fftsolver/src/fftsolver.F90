@@ -86,6 +86,8 @@ contains
 
     allocate(pt(fourier_space_sizes(Z_INDEX), fourier_space_sizes(Y_INDEX), fourier_space_sizes(X_INDEX)))
 
+    !$omp target enter data map(alloc: pt)
+
     allocate(cos_x(fourier_space_sizes(X_INDEX)))
     do i=1, fourier_space_sizes(X_INDEX)
       cos_x(i)=(2.0_DEFAULT_PRECISION/(current_state%global_grid%configuration%horizontal%dx*&
@@ -101,6 +103,10 @@ contains
            *(cos(2.0_DEFAULT_PRECISION*PI*real(((i-1)+(my_y_start-1))/2, kind=DEFAULT_PRECISION)/&
            real(current_state%global_grid%size(Y_INDEX), kind=DEFAULT_PRECISION))-1.0_DEFAULT_PRECISION)
     end do    
+
+    !$omp target enter data map(to: cos_x)
+    !$omp target enter data map(to: cos_y)
+
     current_state%psrce_x_hs_send_request=MPI_REQUEST_NULL
     current_state%psrce_y_hs_send_request=MPI_REQUEST_NULL
     current_state%psrce_x_hs_recv_request=MPI_REQUEST_NULL
@@ -239,6 +245,7 @@ contains
              current_state%psrce_recv_buffer_y(k-1,i-y_halo_size)
       end do
     end do
+
     combined_handles(1)=current_state%psrce_x_hs_send_request
     combined_handles(2)=current_state%psrce_y_hs_send_request
     call mpi_waitall(2, combined_handles, MPI_STATUSES_IGNORE, ierr)

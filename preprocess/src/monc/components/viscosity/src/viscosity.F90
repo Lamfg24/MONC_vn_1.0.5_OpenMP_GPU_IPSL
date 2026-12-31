@@ -48,9 +48,13 @@ contains
     y_size=current_state%local_grid%size(Y_INDEX) + current_state%local_grid%halo_size(Y_INDEX) * 2
     x_size=current_state%local_grid%size(X_INDEX) + current_state%local_grid%halo_size(X_INDEX) * 2
     allocate(current_state%vis_coefficient%data(z_size, y_size, x_size))
+    !$omp target enter data map(alloc: current_state%vis_coefficient%data)
 
     z_size=current_state%global_grid%size(Z_INDEX)
     allocate(current_state%u_viscosity(z_size), current_state%v_viscosity(z_size), current_state%w_viscosity(z_size))
+    !$omp target enter data map(alloc: current_state%u_viscosity)
+    !$omp target enter data map(alloc: current_state%v_viscosity)
+    !$omp target enter data map(alloc: current_state%w_viscosity)
 
     ! Tendency Logicals
     l_tend_pr_tot_u   = current_state%u%active 

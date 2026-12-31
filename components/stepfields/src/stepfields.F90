@@ -51,9 +51,11 @@ contains
 
 #ifdef U_ACTIVE
     allocate(current_state%global_grid%configuration%vertical%savolubar(current_state%local_grid%size(Z_INDEX)))
+    !$omp target enter data map(alloc: current_state%global_grid%configuration%vertical%savolubar)
 #endif
 #ifdef V_ACTIVE
     allocate(current_state%global_grid%configuration%vertical%savolvbar(current_state%local_grid%size(Z_INDEX)))
+    !$omp target enter data map(alloc: current_state%global_grid%configuration%vertical%savolvbar)
 #endif
     
     !allocate(resetq_min(current_state%number_q_fields))
@@ -691,10 +693,15 @@ contains
 
     ! Reset the local values for the next timestep
     current_state%local_zumin=rlargep
+    !$omp target update to(current_state%local_zumin)
     current_state%local_zumax=-rlargep
+    !$omp target update to(current_state%local_zumax)
     current_state%local_zvmin=rlargep
+    !$omp target update to(current_state%local_zvmin)
     current_state%local_zvmax=-rlargep
+    !$omp target update to(current_state%local_zvmax)
     current_state%abswmax=-rlargep
+    !$omp target update to(current_state%abswmax)
   end subroutine reset_local_minmax_values  
 
   !> Removes the negative rounding errors from a specific single field. This works two columns behind and then catches up

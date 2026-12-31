@@ -65,6 +65,8 @@ contains
           call log_master_log(LOG_INFO, "LOWERBC is disabled, zero diff and vis_coeff on level 1")
           current_state%vis_coefficient%data(1,:,:)=0.0_DEFAULT_PRECISION
           current_state%diff_coefficient%data(1,:,:)=0.0_DEFAULT_PRECISION
+          !$omp target update to(current_state%vis_coefficient%data(1,:,:))
+          !$omp target update to(current_state%diff_coefficient%data(1,:,:))
         end if
       else if (current_state%options_database_string(iter,1) .eq. "smag-subb") then
         read(current_state%options_database_string(iter,2),*) realnum
@@ -91,19 +93,22 @@ contains
     suba=1.0_DEFAULT_PRECISION/pr_n
     ric=0.25_DEFAULT_PRECISION
     ricinv=1.0_DEFAULT_PRECISION/ric
+
     if (current_state%use_viscosity_and_diffusion) then
       call init_halo_communication(current_state, get_single_field_per_halo_cell, &
            current_state%viscosity_halo_swap_state, 2, .true.)
       call init_halo_communication(current_state, get_single_field_per_halo_cell, &
            current_state%diffusion_halo_swap_state, 2, .true.)
-    end if    
+    end if
 
     if (.not. current_state%passive_q) then 
        iqv = 1!get_q_index(standard_q_names%VAPOUR, 'smagorinsky')
        current_state%water_vapour_mixing_ratio_index=iqv
+       !$omp target update to(current_state%water_vapour_mixing_ratio_index)
        
        iql = 2!get_q_index(standard_q_names%CLOUD_LIQUID_MASS, 'smagorinsky')
        current_state%liquid_water_mixing_ratio_index=iql
+       !$omp target update to(current_state%liquid_water_mixing_ratio_index)
     endif
        
   end subroutine initialisation_callback_smagorinsky

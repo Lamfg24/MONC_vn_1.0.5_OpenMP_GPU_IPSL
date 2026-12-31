@@ -20,7 +20,9 @@ contains
 
     ! TODO - allow configuration to use forward stepping for scalars (th and q) and momentum (u,v,w)
     current_state%scalar_stepping = CENTRED_STEPPING
+    !$omp target update to(current_state%scalar_stepping)
     current_state%momentum_stepping = CENTRED_STEPPING
+    !$omp target update to(current_state%momentum_stepping)
   end subroutine initialisation_callback_steppingdirection
 
   !> Determines whether we are forward or centre stepping

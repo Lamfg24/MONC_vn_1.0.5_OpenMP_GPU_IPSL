@@ -73,9 +73,13 @@ contains
 
     fourier_space_sizes=initialise_pencil_fft(current_state, my_y_start, my_x_start)
 
+#ifdef HORIZONTAL_MPI_ACTIVE
     call init_halo_communication(current_state, get_single_field_per_halo_cell, halo_swap_state, 1, .false.)
+#endif
 
     allocate(pt(fourier_space_sizes(Z_INDEX), fourier_space_sizes(Y_INDEX), fourier_space_sizes(X_INDEX)))
+
+    !$omp target enter data map(alloc: pt)
 
 #ifdef U_ACTIVE
     allocate(cos_x(fourier_space_sizes(X_INDEX)))
@@ -96,10 +100,16 @@ contains
            real(current_state%global_grid%size(Y_INDEX), kind=DEFAULT_PRECISION))-1.0_DEFAULT_PRECISION)
     end do    
 #endif
+
+    !$omp target enter data map(to: cos_x)
+    !$omp target enter data map(to: cos_y)
+
+#ifdef HORIZONTAL_MPI_ACTIVE
     current_state%psrce_x_hs_send_request=MPI_REQUEST_NULL
     current_state%psrce_y_hs_send_request=MPI_REQUEST_NULL
     current_state%psrce_x_hs_recv_request=MPI_REQUEST_NULL
     current_state%psrce_y_hs_recv_request=MPI_REQUEST_NULL
+#endif
 
     ! filter for immersed boundary
     filter_enabled=.false.
@@ -198,8 +208,10 @@ contains
     end if
 #endif
 
+#ifdef HORIZONTAL_MPI_ACTIVE
     call blocking_halo_swap(current_state, halo_swap_state, copy_p_to_halo_buffer, &
          perform_local_data_copy_for_p, copy_halo_buffer_to_p)
+#endif
     
   end subroutine timestep_callback_fftsolver
 
@@ -225,9 +237,11 @@ contains
 
     integer :: ierr, combined_handles(2), i, j, k
 
+#ifdef HORIZONTAL_MPI_ACTIVE
     combined_handles(1)=current_state%psrce_x_hs_recv_request
     combined_handles(2)=current_state%psrce_y_hs_recv_request
     call mpi_waitall(2, combined_handles, MPI_STATUSES_IGNORE, ierr)
+#endif
 
     do j=current_state%local_grid%local_domain_start_index(Y_INDEX), current_state%local_grid%local_domain_end_index(Y_INDEX)
       do k=2,current_state%local_grid%size(Z_INDEX)
@@ -250,9 +264,12 @@ contains
       end do
     end do
 #endif
+
+#ifdef HORIZONTAL_MPI_ACTIVE
     combined_handles(1)=current_state%psrce_x_hs_send_request
     combined_handles(2)=current_state%psrce_y_hs_send_request
     call mpi_waitall(2, combined_handles, MPI_STATUSES_IGNORE, ierr)
+#endif
   end subroutine complete_psrce_calculation 
   
   !> The tridiagonal solver which runs in Fourier space on the pressure terms. Note that because we are going

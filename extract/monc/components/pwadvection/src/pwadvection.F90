@@ -48,42 +48,67 @@ contains
     integer :: alloc_z, alloc_y, alloc_x
 
     if (.not. allocated(current_state%u_advection)) allocate(current_state%u_advection(current_state%global_grid%size(Z_INDEX)))
+    !$omp target enter data map(alloc: current_state%u_advection)
     if (.not. allocated(current_state%v_advection)) allocate(current_state%v_advection(current_state%global_grid%size(Z_INDEX)))
+    !$omp target enter data map(alloc: current_state%v_advection)
     if (.not. allocated(current_state%w_advection)) allocate(current_state%w_advection(current_state%global_grid%size(Z_INDEX)))
+    !$omp target enter data map(alloc: current_state%w_advection)
     if (.not. allocated(current_state%th_advection)) allocate(current_state%th_advection(current_state%global_grid%size(Z_INDEX)))
+    !$omp target enter data map(alloc: current_state%th_advection)
 
     if (.not. allocated(current_state%qv_advection)) allocate(current_state%qv_advection(current_state%global_grid%size(Z_INDEX)))
+    !$omp target enter data map(alloc: current_state%qv_advection)
     if (.not. allocated(current_state%ql_advection)) allocate(current_state%ql_advection(current_state%global_grid%size(Z_INDEX)))
+    !$omp target enter data map(alloc: current_state%ql_advection)
     if (.not. allocated(current_state%qr_advection)) allocate(current_state%qr_advection(current_state%global_grid%size(Z_INDEX)))
+    !$omp target enter data map(alloc: current_state%qr_advection)
     if (.not. allocated(current_state%qi_advection)) allocate(current_state%qi_advection(current_state%global_grid%size(Z_INDEX)))
+    !$omp target enter data map(alloc: current_state%qi_advection)
     if (.not. allocated(current_state%qs_advection)) allocate(current_state%qs_advection(current_state%global_grid%size(Z_INDEX)))
+    !$omp target enter data map(alloc: current_state%qs_advection)
     if (.not. allocated(current_state%qg_advection)) allocate(current_state%qg_advection(current_state%global_grid%size(Z_INDEX)))
+    !$omp target enter data map(alloc: current_state%qg_advection)
     if (.not. allocated(current_state%qAitkenSolMass_advection)) &
       allocate(current_state%qAitkenSolMass_advection(current_state%global_grid%size(Z_INDEX)))
+      !$omp target enter data map(alloc: current_state%qAitkenSolMass_advection)
     if (.not. allocated(current_state%qAccumSolMass_advection)) &
       allocate(current_state%qAccumSolMass_advection(current_state%global_grid%size(Z_INDEX)))
+      !$omp target enter data map(alloc: current_state%qAccumSolMass_advection)
     if (.not. allocated(current_state%qAccumInsolMass_advection)) &
       allocate(current_state%qAccumInsolMass_advection(current_state%global_grid%size(Z_INDEX)))
+      !$omp target enter data map(alloc: current_state%qAccumInsolMass_advection)
     if (.not. allocated(current_state%qCoarseSolMass_advection)) &
       allocate(current_state%qCoarseSolMass_advection(current_state%global_grid%size(Z_INDEX)))
+      !$omp target enter data map(alloc: current_state%qCoarseSolMass_advection)
     if (.not. allocated(current_state%qCoarseDustMass_advection)) &
       allocate(current_state%qCoarseDustMass_advection(current_state%global_grid%size(Z_INDEX)))
+      !$omp target enter data map(alloc: current_state%qCoarseDustMass_advection)
 
     if (.not. allocated(current_state%nl_advection)) allocate(current_state%nl_advection(current_state%global_grid%size(Z_INDEX)))
+    !$omp target enter data map(alloc: current_state%nl_advection)
     if (.not. allocated(current_state%nr_advection)) allocate(current_state%nr_advection(current_state%global_grid%size(Z_INDEX)))
+    !$omp target enter data map(alloc: current_state%nr_advection)
     if (.not. allocated(current_state%ni_advection)) allocate(current_state%ni_advection(current_state%global_grid%size(Z_INDEX)))
+    !$omp target enter data map(alloc: current_state%ni_advection)
     if (.not. allocated(current_state%ns_advection)) allocate(current_state%ns_advection(current_state%global_grid%size(Z_INDEX)))
+    !$omp target enter data map(alloc: current_state%ns_advection)
     if (.not. allocated(current_state%ng_advection)) allocate(current_state%ng_advection(current_state%global_grid%size(Z_INDEX)))
+    !$omp target enter data map(alloc: current_state%ng_advection)
     if (.not. allocated(current_state%nAitkenSolNumber_advection)) &
       allocate(current_state%nAitkenSolNumber_advection(current_state%global_grid%size(Z_INDEX)))
+      !$omp target enter data map(alloc: current_state%nAitkenSolNumber_advection)
     if (.not. allocated(current_state%nAccumSolNumber_advection)) &
       allocate(current_state%nAccumSolNumber_advection(current_state%global_grid%size(Z_INDEX)))
+      !$omp target enter data map(alloc: current_state%nAccumSolNumber_advection)
     if (.not. allocated(current_state%nAccumInsolNumber_advection)) &
       allocate(current_state%nAccumInsolNumber_advection(current_state%global_grid%size(Z_INDEX)))
+      !$omp target enter data map(alloc: current_state%nAccumInsolNumber_advection)
     if (.not. allocated(current_state%nCoarseSolNumber_advection)) &
       allocate(current_state%nCoarseSolNumber_advection(current_state%global_grid%size(Z_INDEX)))
+      !$omp target enter data map(alloc: current_state%nCoarseSolNumber_advection)
     if (.not. allocated(current_state%nCoarseDustnumber_advection)) &
       allocate(current_state%nCoarseDustnumber_advection(current_state%global_grid%size(Z_INDEX)))
+      !$omp target enter data map(alloc: current_state%nCoarseDustnumber_advection)
 
     do iter = 1,current_state%config_args
       if (current_state%options_database_string(iter,1) .eq. "advection_flow_fields") then
