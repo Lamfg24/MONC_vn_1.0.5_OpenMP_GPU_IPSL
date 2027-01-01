@@ -169,14 +169,14 @@ contains
                            provided_threading, nb_proc, io_continuation, reconfig_initial_time, io_server_config_file, myrank)
       else
 
-        !$omp target map(from: on_device)
-        if (omp_is_initial_device()) then
-          on_device = .false.
-        else
-          on_device = .true.
-        end if
-        !$omp end target
-        print*,"GPU_accelerated = ",on_device
+        !!$omp target map(from: on_device)
+        !if (omp_is_initial_device()) then
+        !  on_device = .false.
+        !else
+        !  on_device = .true.
+        !end if
+        !!$omp end target
+        !print*,"GPU_accelerated = ",on_device
 
         call monc_run(state)
       end if

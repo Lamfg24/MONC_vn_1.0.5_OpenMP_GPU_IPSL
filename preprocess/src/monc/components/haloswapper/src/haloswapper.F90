@@ -65,6 +65,120 @@ contains
   !! @param current_state The current model state_mod
   subroutine timestep_callback_haloswapper(current_state)
     type(model_state_type), target, intent(inout) :: current_state
+    integer :: z_start, z_end, x_start, x_end, source_index, target_index
+    integer :: i, k
+    real(kind=DEFAULT_PRECISION), pointer, contiguous :: u_ptr(:,:,:)
+
+    u_ptr => current_state%u%data
+
+
+  source_index = current_state%local_grid%local_domain_start_index(Y_INDEX)
+  target_index = current_state%local_grid%local_domain_end_index(Y_INDEX)+1
+  !!$omp target update to(source_index)
+  !!$omp target update to(target_index)
+
+  z_start = current_state%local_grid%local_domain_start_index(Z_INDEX)
+  z_end   = current_state%local_grid%local_domain_end_index(Z_INDEX)
+  x_start = current_state%local_grid%local_domain_start_index(X_INDEX)
+  x_end   = current_state%local_grid%local_domain_end_index(X_INDEX)
+  !!$omp target update to(z_start)
+  !!$omp target update to(z_end)
+  !!$omp target update to(x_start)
+  !!$omp target update to(x_end)
+
+  !Le passage par le pointeur local (u_ptr) a permis d'éviter que le compilateur NVPTX ne tente de résoudre toute la structure imbriquée current_state sur le GPU.
+  !$omp target teams distribute parallel do collapse(2) &
+  !$omp& firstprivate(z_start, z_end, target_index, x_start, x_end) &
+  !$omp& map(tofrom: u_ptr)
+  do i = x_start, x_end
+    do k = z_start, z_end
+      u_ptr(k, target_index, i) = 0.0_DEFAULT_PRECISION
+    end do
+  end do
+  !$omp end target teams distribute parallel do
+
+
+  !!$omp target teams distribute parallel do map(to: z_start, z_end, target_index, x_start, x_end) &
+  !!$omp& map(present, alloc: current_state%u%data)
+  !do i = x_start, x_end
+  !  current_state%u%data(z_start:z_end, target_index, i) = 0.0
+  !   current_state%zu%data(z_start:z_end, target_index, i) = current_state%zu%data(z_start:z_end, source_index, i)
+  !   current_state%v%data(z_start:z_end, target_index, i) = current_state%v%data(z_start:z_end, source_index, i)
+  !   current_state%zv%data(z_start:z_end, target_index, i) = current_state%zv%data(z_start:z_end, source_index, i)
+  !   current_state%w%data(z_start:z_end, target_index, i) = current_state%w%data(z_start:z_end, source_index, i)
+  !   current_state%zw%data(z_start:z_end, target_index, i) = current_state%zw%data(z_start:z_end, source_index, i)
+  !   current_state%th%data(z_start:z_end, target_index, i) = current_state%th%data(z_start:z_end, source_index, i)
+  !   current_state%zth%data(z_start:z_end, target_index, i) = current_state%zth%data(z_start:z_end, source_index, i)
+  !   current_state%qv%data(z_start:z_end, target_index, i) = current_state%qv%data(z_start:z_end, source_index, i)
+  !   current_state%zqv%data(z_start:z_end, target_index, i) = current_state%zqv%data(z_start:z_end, source_index, i)
+  !   current_state%ql%data(z_start:z_end, target_index, i) = current_state%ql%data(z_start:z_end, source_index, i)
+  !   current_state%zql%data(z_start:z_end, target_index, i) = current_state%zql%data(z_start:z_end, source_index, i)
+  !   current_state%qr%data(z_start:z_end, target_index, i) = current_state%qr%data(z_start:z_end, source_index, i)
+  !   current_state%zqr%data(z_start:z_end, target_index, i) = current_state%zqr%data(z_start:z_end, source_index, i)
+  !   current_state%qi%data(z_start:z_end, target_index, i) = current_state%qi%data(z_start:z_end, source_index, i)
+  !   current_state%zqi%data(z_start:z_end, target_index, i) = current_state%zqi%data(z_start:z_end, source_index, i)
+  !   current_state%qs%data(z_start:z_end, target_index, i) = current_state%qs%data(z_start:z_end, source_index, i)
+  !   current_state%zqs%data(z_start:z_end, target_index, i) = current_state%zqs%data(z_start:z_end, source_index, i)
+  !   current_state%qg%data(z_start:z_end, target_index, i) = current_state%qg%data(z_start:z_end, source_index, i)
+  !   current_state%zqg%data(z_start:z_end, target_index, i) = current_state%zqg%data(z_start:z_end, source_index, i)
+  !   current_state%qAitkenSolMass%data(z_start:z_end, target_index, i) = current_state%qAitkenSolMass%data(z_start:z_end, source_index, i)
+  !   current_state%zqAitkenSolMass%data(z_start:z_end, target_index, i) = current_state%zqAitkenSolMass%data(z_start:z_end, source_index, i)
+  !   current_state%qAccumSolMass%data(z_start:z_end, target_index, i) = current_state%qAccumSolMass%data(z_start:z_end, source_index, i)
+  !   current_state%zqAccumSolMass%data(z_start:z_end, target_index, i) = current_state%zqAccumSolMass%data(z_start:z_end, source_index, i)
+  !   current_state%qAccumInsolMass%data(z_start:z_end, target_index, i) = current_state%qAccumInsolMass%data(z_start:z_end, source_index, i)
+  !   current_state%zqAccumInsolMass%data(z_start:z_end, target_index, i) = current_state%zqAccumInsolMass%data(z_start:z_end, source_index, i)
+  !   current_state%qCoarseSolMass%data(z_start:z_end, target_index, i) = current_state%qCoarseSolMass%data(z_start:z_end, source_index, i)
+  !   current_state%zqCoarseSolMass%data(z_start:z_end, target_index, i) = current_state%zqCoarseSolMass%data(z_start:z_end, source_index, i)
+  !   current_state%qCoarseDustMass%data(z_start:z_end, target_index, i) = current_state%qCoarseDustMass%data(z_start:z_end, source_index, i)
+  !   current_state%zqCoarseDustMass%data(z_start:z_end, target_index, i) = current_state%zqCoarseDustMass%data(z_start:z_end, source_index, i)
+  !   current_state%nl%data(z_start:z_end, target_index, i) = current_state%nl%data(z_start:z_end, source_index, i)
+  !   current_state%znl%data(z_start:z_end, target_index, i) = current_state%znl%data(z_start:z_end, source_index, i)
+  !   current_state%nr%data(z_start:z_end, target_index, i) = current_state%nr%data(z_start:z_end, source_index, i)
+  !   current_state%znr%data(z_start:z_end, target_index, i) = current_state%znr%data(z_start:z_end, source_index, i)
+  !   current_state%ni%data(z_start:z_end, target_index, i) = current_state%ni%data(z_start:z_end, source_index, i)
+  !   current_state%zni%data(z_start:z_end, target_index, i) = current_state%zni%data(z_start:z_end, source_index, i)
+  !   current_state%ns%data(z_start:z_end, target_index, i) = current_state%ns%data(z_start:z_end, source_index, i)
+  !   current_state%zns%data(z_start:z_end, target_index, i) = current_state%zns%data(z_start:z_end, source_index, i)
+  !   current_state%ng%data(z_start:z_end, target_index, i) = current_state%ng%data(z_start:z_end, source_index, i)
+  !   current_state%zng%data(z_start:z_end, target_index, i) = current_state%zng%data(z_start:z_end, source_index, i)
+  !   current_state%nAitkenSolNumber%data(z_start:z_end, target_index, i) = current_state%nAitkenSolNumber%data(z_start:z_end, source_index, i)
+  !   current_state%znAitkenSolNumber%data(z_start:z_end, target_index, i) = current_state%znAitkenSolNumber%data(z_start:z_end, source_index, i)
+  !   current_state%nAccumSolNumber%data(z_start:z_end, target_index, i) = current_state%nAccumSolNumber%data(z_start:z_end, source_index, i)
+  !   current_state%znAccumSolNumber%data(z_start:z_end, target_index, i) = current_state%znAccumSolNumber%data(z_start:z_end, source_index, i)
+  !   current_state%nAccumInsolNumber%data(z_start:z_end, target_index, i) = current_state%nAccumInsolNumber%data(z_start:z_end, source_index, i)
+  !   current_state%znAccumInsolNumber%data(z_start:z_end, target_index, i) = current_state%znAccumInsolNumber%data(z_start:z_end, source_index, i)
+  !   current_state%nCoarseSolNumber%data(z_start:z_end, target_index, i) = current_state%nCoarseSolNumber%data(z_start:z_end, source_index, i)
+  !   current_state%znCoarseSolNumber%data(z_start:z_end, target_index, i) = current_state%znCoarseSolNumber%data(z_start:z_end, source_index, i)
+  !   current_state%nCoarseDustnumber%data(z_start:z_end, target_index, i) = current_state%nCoarseDustnumber%data(z_start:z_end, source_index, i)
+  !   current_state%znCoarseDustnumber%data(z_start:z_end, target_index, i) = current_state%znCoarseDustnumber%data(z_start:z_end, source_index, i)
+  !end do
+  !!$omp end target teams distribute parallel do
+
+  !current_state%u%data(current_state%local_grid%local_domain_start_index(Z_INDEX):&
+  !  current_state%local_grid%local_domain_end_index(Z_INDEX), target_index, &
+  !  current_state%local_grid%local_domain_start_index(X_INDEX):&
+  !  current_state%local_grid%local_domain_end_index(X_INDEX)) &
+  !  = &
+  !  current_state%u%data(local_grid%local_domain_start_index(Z_INDEX):&
+  !  current_state%local_grid%local_domain_end_index(Z_INDEX), source_index, &
+  !  current_state%local_grid%local_domain_start_index(X_INDEX):&
+  !  current_state%local_grid%local_domain_end_index(X_INDEX))
+
+
+  source_index = current_state%local_grid%local_domain_start_index(Y_INDEX) + 1
+  target_index = current_state%local_grid%local_domain_end_index(Y_INDEX)+2
+  !$omp target update to(source_index)
+  !$omp target update to(target_index)
+
+  source_index = current_state%local_grid%local_domain_end_index(Y_INDEX) - 1
+  target_index=1
+  !$omp target update to(source_index)
+  !$omp target update to(target_index)
+
+  source_index = current_state%local_grid%local_domain_end_index(Y_INDEX)
+  target_index=2
+  !$omp target update to(source_index)
+  !$omp target update to(target_index)
   end subroutine timestep_callback_haloswapper
   
   !> The finalisation callback hook which will clean up and free the memory associated with the 
